@@ -803,6 +803,8 @@
     // los módulos que ya traen el suyo (Inicio, Tablero de ventas, Financiamiento, Reportes, Ajustes).
     const titMod = _posTab === 'inicio' ? biz : _posTab === 'tablero' ? 'Tablero' : ((MODULOS.find(m => m[0] === _posTab) || [])[1] || biz).replace('Financiamiento / Cuotas', cv2fin() ? 'Financiamiento' : 'Cuotas');
     const titPag = ['inicio', 'tablero', 'cuotas', 'reportes', 'ajustes'].indexOf(_posTab) >= 0 ? '' : `<h1 class="nxTPageT">${esc(titMod)}</h1>`;
+    // Título de la pestaña del navegador (antes se quedaba en «Iniciar sesión · Studio» después de entrar).
+    try { document.title = (_posTab === 'inicio' ? biz : titMod) + ' · Studio'; } catch (e) {}
     return `<div class="nxTShell">
         <aside class="nxTSide${menu2nOn() ? ' nxT2on' : ''}" id="nxTSide">
           <div class="nxTBrand"><div class="nxTLogo"><i class="ti ti-building-store"></i></div><div class="nxTBiz">${esc(biz)}<small>PUNTO DE VENTA</small></div></div>
@@ -813,6 +815,7 @@
             ${esTiendaPOS()
               ? '<button class="nxTLogout" type="button" onclick="if(window.logout)window.logout()"><i class="ti ti-logout"></i> Cerrar sesión</button>'
               : '<button class="nxTLogout" type="button" onclick="window.nxAbrirMultiempresa()"><i class="ti ti-arrow-left"></i> Volver a Multiempresa</button>'}
+            ${typeof APP_VERSION !== 'undefined' ? `<span class="nxTVer">Versión ${esc(APP_VERSION)}</span>` : ''}
           </div>
         </aside>
         <div class="nxTMain">
@@ -13037,6 +13040,12 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
       '.nxT2Der .nxTNav{min-height:46px;font-size:14px}',
       'html.nx-studio body #v-pos .nxTSide.nxT2on{width:304px;flex:0 0 304px}',
       '.nxT2Der .nxTNav,html.nx-studio body #v-pos .nxT2Der .nxTNav{width:calc(100% - 16px);margin:3px 8px}',
+      /* 11-dic (revisión en vivo): Reportes dentro de la columna derecha con filas de 44 px y nombres largos en dos renglones; sin barras de desplazamiento sueltas */
+      '.nxT2Der .nxTRepH,.nxT2Der .nxTRepI{min-height:44px;font-size:13px;white-space:normal;line-height:1.25;height:auto}',
+      '.nxT2Der .nxTRepL{padding-left:4px}',
+      '.nxT2Der,.nxT2Izq{scrollbar-width:none}',
+      '.nxT2Der::-webkit-scrollbar,.nxT2Izq::-webkit-scrollbar{display:none}',
+      '.nxTVer{display:block;text-align:center;font-size:11px;color:rgba(231,234,242,.4);margin-top:6px}',
       '@media(max-width:860px){html.nx-studio body #v-pos .nxTSide.nxT2on,.nxTSide.nxT2on{width:min(320px,calc(100vw - 20px))}}',
       '.nxTUser{display:flex;align-items:center;gap:10px;padding:4px 4px 10px}',
       '.nxTAva{width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#818cf8,#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px;flex-shrink:0}',

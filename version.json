@@ -1,7 +1,16 @@
 {
-  "version": "59.98",
+  "version": "59.99",
   "url": "https://studiord.net/index.html",
   "cambios": [
+    {
+      "version": "59.99",
+      "fecha": "2026-12-11",
+      "notas": [
+        "Menú de dos niveles: los reportes dentro de Finanzas tienen filas más grandes y los nombres largos ya no se cortan.",
+        "Sin barras de desplazamiento sueltas en el menú del celular.",
+        "La pestaña del navegador muestra la pantalla abierta (antes decía «Iniciar sesión») y el menú muestra el número de versión abajo."
+      ]
+    },
     {
       "version": "59.98",
       "fecha": "2026-12-11",

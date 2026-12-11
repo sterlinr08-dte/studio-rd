@@ -2395,7 +2395,7 @@
       </div>`;
   }
   // ── Contrato de financiamiento (antes solo se cambiaba con SQL) ──
-  const AJ_VARS_CONTRATO = ['empresa', 'codigo', 'factura', 'fecha', 'cliente', 'cedula', 'telefono', 'direccion', 'articulo', 'precio', 'inicial', 'capital', 'interes_total', 'total', 'plan', 'cuotas', 'frecuencia', 'cuota_1', 'primera_fecha', 'tasa1', 'tasa2', 'cuotas_fase1', 'metodo_interes', 'mora'];
+  const AJ_VARS_CONTRATO = ['empresa', 'codigo', 'factura', 'fecha', 'cliente', 'cedula', 'telefono', 'direccion', 'articulo', 'precio', 'inicial', 'capital', 'interes_total', 'total', 'plan', 'cuotas', 'frecuencia', 'cuota_1', 'primera_fecha', 'tasas', 'tasa1', 'tasa2', 'cuotas_fase1', 'metodo_interes', 'mora'];
   function ajContratoHTML() {
     const c = _posCfg || {};
     return ajCard('ti-file-text', 'orange', 'Contrato de venta a crédito', 'El texto que se imprime y firma en cada financiamiento nuevo. Los datos del cliente y del plan se llenan solos donde pongas una <b>{{palabra}}</b>. Los contratos ya creados no cambian.')

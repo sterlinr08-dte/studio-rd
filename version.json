@@ -1,7 +1,16 @@
 {
-  "version": "59.99",
+  "version": "60.00",
   "url": "https://studiord.net/index.html",
   "cambios": [
+    {
+      "version": "60.00",
+      "fecha": "2026-12-11",
+      "notas": [
+        "Menú: en Inicio, la actualización automática de datos ya no cierra el menú del celular (antes dejaba la pantalla oscura y había que recargar) ni lo devuelve a «Principal».",
+        "Ya no queda un recuadro iluminado suelto después de que la pantalla se actualiza.",
+        "Sin barrita de desplazamiento al lado de los módulos en el celular."
+      ]
+    },
     {
       "version": "59.99",
       "fecha": "2026-12-11",

@@ -739,7 +739,9 @@
     else body = renderVentas();
     // Shell profesional (barra lateral índigo) para TODOS: tienda y admin.
     // Antes el admin veía 16 pestañas-pastilla amontonadas — se veía amateur (pedido del dueño).
+    let _t2y = 0; try { const d0 = view.querySelector('.nxT2Der'); if (d0) _t2y = d0.scrollTop; } catch (e) {}
     view.innerHTML = shellTienda(body, previewBar);
+    try { const d1 = view.querySelector('.nxT2Der'); if (d1 && _t2y) d1.scrollTop = _t2y; } catch (e) {}
     if (_posTab === 'vender') pintarCarrito();
     if (_posTab === 'factura' || _posTab === 'prefactura') pintarFactura();
     // Pantalla completa de "Nueva compra": activar campos de dinero + pintar la lista de artículos
@@ -759,11 +761,16 @@
   // ── Menú de dos niveles (dueño, 11-dic-2026) ──
   const _NX_T2_IC = { 'Principal': 'ti-home', 'Inventario': 'ti-box', 'Personas y CRM': 'ti-users', 'Finanzas': 'ti-cash', 'Inteligencia': 'ti-brain', 'Sistema': 'ti-settings' };
   const _NX_T2_CORTO = { 'Personas y CRM': 'Personas', 'Inteligencia': 'IA' };
+  // 11-dic (revisión en vivo): Inicio se vuelve a dibujar solo cada cierto tiempo (refresco de datos). Antes eso cerraba el
+  // cajón del celular dejando el velo encima (body.nxTDrawer seguía puesto) y devolvía el menú a «Principal».
+  function cajonAbierto() { try { return document.body.classList.contains('nxTDrawer'); } catch (e) { return false; } }
   function menu2nOn() { try { return localStorage.getItem('studio_menu_2n_off') !== '1'; } catch (e) { return true; } }
   function menuDosNiveles(secs) {
     if (!menu2nOn() || !secs.length) return '';
     let sel = secs.findIndex(x => /class="nxTNav[^"]*\bon\b/.test(x[1]));
     if (sel < 0) sel = 0;
+    const u = window.__nxT2Elegida;
+    if (u && u.tab === _posTab && u.i >= 0 && u.i < secs.length) sel = u.i;
     const izq = secs.map((x, i) => `<button type="button" class="nxT2S${i === sel ? ' on' : ''}" data-s="${i}" aria-pressed="${i === sel}" onclick="window.nxT2Sec(${i})"><span class="nxT2Ic"><i class="ti ${_NX_T2_IC[x[0]] || 'ti-folder'}"></i></span><span class="nxT2L">${esc(_NX_T2_CORTO[x[0]] || x[0])}</span></button>`).join('');
     const der = secs.map((x, i) => `<div class="nxT2P" data-s="${i}"${i === sel ? '' : ' hidden'}><div class="nxT2Tit">${esc(x[0])}</div>${x[1]}</div>`).join('');
     return `<div class="nxT2"><div class="nxT2Izq" role="tablist" aria-label="Secciones">${izq}</div><div class="nxTScroll nxT2Der">${der}</div></div>`;
@@ -771,6 +778,7 @@
   // Cambiar de sección solo cambia la columna derecha (sin volver a pintar la pantalla).
   window.nxT2Sec = function (i) {
     try {
+      window.__nxT2Elegida = { i: i, tab: _posTab };
       const side = document.getElementById('nxTSide'); if (!side) return;
       side.querySelectorAll('.nxT2S').forEach(b => { const on = +b.dataset.s === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
       side.querySelectorAll('.nxT2P').forEach(p => { p.hidden = +p.dataset.s !== i; });
@@ -806,7 +814,7 @@
     // Título de la pestaña del navegador (antes se quedaba en «Iniciar sesión · Studio» después de entrar).
     try { document.title = (_posTab === 'inicio' ? biz : titMod) + ' · Studio'; } catch (e) {}
     return `<div class="nxTShell">
-        <aside class="nxTSide${menu2nOn() ? ' nxT2on' : ''}" id="nxTSide">
+        <aside class="nxTSide${menu2nOn() ? ' nxT2on' : ''}${cajonAbierto() ? ' open' : ''}" id="nxTSide">
           <div class="nxTBrand"><div class="nxTLogo"><i class="ti ti-building-store"></i></div><div class="nxTBiz">${esc(biz)}<small>PUNTO DE VENTA</small></div></div>
           <button type="button" class="nxTSearchBtn" onclick="window.nxBuscadorUniversal()"><i class="ti ti-search"></i> Buscar todo <span class="nxTSearchKbd">Ctrl K</span></button>
           ${menuDosNiveles(SECS) || `<div class="nxTScroll">${nav}</div>`}
@@ -13043,7 +13051,8 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
       /* 11-dic (revisión en vivo): Reportes dentro de la columna derecha con filas de 44 px y nombres largos en dos renglones; sin barras de desplazamiento sueltas */
       '.nxT2Der .nxTRepH,.nxT2Der .nxTRepI{min-height:44px;font-size:13px;white-space:normal;line-height:1.25;height:auto}',
       '.nxT2Der .nxTRepL{padding-left:4px}',
-      '.nxT2Der,.nxT2Izq{scrollbar-width:none}',
+      '.nxT2Der,.nxT2Izq,html.nx-studio body #v-pos .nxT2Der,html.nx-studio body #v-pos .nxT2Izq{scrollbar-width:none!important}',
+      'html.nx-studio body #v-pos .nxT2Der::-webkit-scrollbar,html.nx-studio body #v-pos .nxT2Izq::-webkit-scrollbar{display:none!important;width:0!important}',
       '.nxT2Der::-webkit-scrollbar,.nxT2Izq::-webkit-scrollbar{display:none}',
       '.nxTVer{display:block;text-align:center;font-size:11px;color:rgba(231,234,242,.4);margin-top:6px}',
       '@media(max-width:860px){html.nx-studio body #v-pos .nxTSide.nxT2on,.nxTSide.nxT2on{width:min(320px,calc(100vw - 20px))}}',

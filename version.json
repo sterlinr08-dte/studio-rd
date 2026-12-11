@@ -1,7 +1,15 @@
 {
-  "version": "59.97",
+  "version": "59.98",
   "url": "https://studiord.net/index.html",
   "cambios": [
+    {
+      "version": "59.98",
+      "fecha": "2026-12-11",
+      "notas": [
+        "Menú de dos niveles: a la izquierda las secciones (Principal, Inventario, Personas, Finanzas, IA y Sistema) y a la derecha los módulos de la sección elegida. Al tocar una sección cambia la lista sin salir de la pantalla.",
+        "Botones del menú más grandes, cómodos para el dedo en el celular."
+      ]
+    },
     {
       "version": "59.97",
       "fecha": "2026-11-24",

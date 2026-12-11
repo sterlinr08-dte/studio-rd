@@ -756,6 +756,28 @@
     if (_posTab === 'ventas') try { pintarLupaHist(); } catch (e) {}
   }
 
+  // ── Menú de dos niveles (dueño, 11-dic-2026) ──
+  const _NX_T2_IC = { 'Principal': 'ti-home', 'Inventario': 'ti-box', 'Personas y CRM': 'ti-users', 'Finanzas': 'ti-cash', 'Inteligencia': 'ti-brain', 'Sistema': 'ti-settings' };
+  const _NX_T2_CORTO = { 'Personas y CRM': 'Personas', 'Inteligencia': 'IA' };
+  function menu2nOn() { try { return localStorage.getItem('studio_menu_2n_off') !== '1'; } catch (e) { return true; } }
+  function menuDosNiveles(secs) {
+    if (!menu2nOn() || !secs.length) return '';
+    let sel = secs.findIndex(x => /class="nxTNav[^"]*\bon\b/.test(x[1]));
+    if (sel < 0) sel = 0;
+    const izq = secs.map((x, i) => `<button type="button" class="nxT2S${i === sel ? ' on' : ''}" data-s="${i}" aria-pressed="${i === sel}" onclick="window.nxT2Sec(${i})"><span class="nxT2Ic"><i class="ti ${_NX_T2_IC[x[0]] || 'ti-folder'}"></i></span><span class="nxT2L">${esc(_NX_T2_CORTO[x[0]] || x[0])}</span></button>`).join('');
+    const der = secs.map((x, i) => `<div class="nxT2P" data-s="${i}"${i === sel ? '' : ' hidden'}><div class="nxT2Tit">${esc(x[0])}</div>${x[1]}</div>`).join('');
+    return `<div class="nxT2"><div class="nxT2Izq" role="tablist" aria-label="Secciones">${izq}</div><div class="nxTScroll nxT2Der">${der}</div></div>`;
+  }
+  // Cambiar de sección solo cambia la columna derecha (sin volver a pintar la pantalla).
+  window.nxT2Sec = function (i) {
+    try {
+      const side = document.getElementById('nxTSide'); if (!side) return;
+      side.querySelectorAll('.nxT2S').forEach(b => { const on = +b.dataset.s === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      side.querySelectorAll('.nxT2P').forEach(p => { p.hidden = +p.dataset.s !== i; });
+      const d = side.querySelector('.nxT2Der'); if (d) d.scrollTop = 0;
+    } catch (e) {}
+  };
+
   // ── Envoltorio del POS independiente para tiendas: barra lateral índigo + área principal ──
   function shellTienda(body, previewBar) {
     nxPfEnsureCSS();
@@ -766,7 +788,11 @@
     const ini = (String(nom).trim()[0] || 'U').toUpperCase();
     const rol = rolLabel(rolReal());
     const it = (k, lbl, ic) => puedeVer(k) ? `<button type="button" class="nxTNav${_posTab === k ? ' on' : ''}" onclick="window.nxPosTab('${k}')"><i class="ti ${ic}"></i> ${lbl}</button>` : '';
-    const sec = (t, items) => items.trim() ? `<div class="nxTSec">${t}</div>${items}` : '';
+    // 11-dic-2026 (dueño: «Dos niveles»): menú de dos columnas, a la izquierda las secciones y a la derecha los módulos de
+    // la sección elegida. Se arma aquí mismo (primer pintado, sin capa tardía). Apagar en un equipo:
+    // localStorage.studio_menu_2n_off = '1' (vuelve la lista de siempre).
+    const SECS = [];
+    const sec = (t, items) => { if (!items.trim()) return ''; SECS.push([t, items]); return `<div class="nxTSec">${t}</div>${items}`; };
     const nav = sec('Principal', it('inicio', 'Inicio', 'ti-layout-dashboard') + it('tablero', 'Tablero de ventas', 'ti-chart-bar') + it('avisos', 'Avisos', 'ti-bell-ringing') + it('vender', 'Vender', 'ti-shopping-cart') + it('factura', 'Factura', 'ti-file-invoice') + it('prefactura', 'Prefactura', 'ti-file-description') + it('reparaciones', 'Reparaciones', 'ti-tool') + (reacondOn() ? it('reacond', 'Reacondicionado', 'ti-recycle') : ''))
       + sec('Inventario', it('productos', 'Inventario', 'ti-box') + it('inventario', 'Kardex', 'ti-building-warehouse') + it('compras', 'Compras', 'ti-truck-delivery') + it('cotizaciones', 'Cotizaciones', 'ti-clipboard-text'))
       + sec('Personas y CRM', it('entidades', 'Entidades', 'ti-address-book') + it('crm', 'CRM', 'ti-target-arrow') + it('clientes', 'Clientes', 'ti-users') + it('rrhh', 'Rec. Humanos', 'ti-users-group'))
@@ -778,10 +804,10 @@
     const titMod = _posTab === 'inicio' ? biz : _posTab === 'tablero' ? 'Tablero' : ((MODULOS.find(m => m[0] === _posTab) || [])[1] || biz).replace('Financiamiento / Cuotas', cv2fin() ? 'Financiamiento' : 'Cuotas');
     const titPag = ['inicio', 'tablero', 'cuotas', 'reportes', 'ajustes'].indexOf(_posTab) >= 0 ? '' : `<h1 class="nxTPageT">${esc(titMod)}</h1>`;
     return `<div class="nxTShell">
-        <aside class="nxTSide" id="nxTSide">
+        <aside class="nxTSide${menu2nOn() ? ' nxT2on' : ''}" id="nxTSide">
           <div class="nxTBrand"><div class="nxTLogo"><i class="ti ti-building-store"></i></div><div class="nxTBiz">${esc(biz)}<small>PUNTO DE VENTA</small></div></div>
           <button type="button" class="nxTSearchBtn" onclick="window.nxBuscadorUniversal()"><i class="ti ti-search"></i> Buscar todo <span class="nxTSearchKbd">Ctrl K</span></button>
-          <div class="nxTScroll">${nav}</div>
+          ${menuDosNiveles(SECS) || `<div class="nxTScroll">${nav}</div>`}
           <div class="nxTFoot">
             <div class="nxTUser"><div class="nxTAva">${esc(ini)}</div><div><b>${esc(nom)}</b><span>${esc(rol)}</span></div></div>
             ${esTiendaPOS()
@@ -12996,6 +13022,22 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
       '.nxTNav:active{background:rgba(255,255,255,.06)}',
       '.nxTNav.on{background:rgba(99,102,241,.16);color:#fff;box-shadow:inset 2px 0 0 #6366f1}',
       '.nxTFoot{padding:10px;border-top:1px solid rgba(255,255,255,.08)}',
+      /* Menú de dos niveles (11-dic-2026): secciones a la izquierda, módulos de la sección a la derecha */
+      '.nxTSide.nxT2on{width:304px}',
+      '.nxT2{flex:1;min-height:0;display:flex}',
+      '.nxT2Izq{width:82px;flex:none;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-right:1px solid rgba(255,255,255,.08)}',
+      '.nxT2S{width:76px;min-height:66px;border:0;background:none;color:rgba(231,234,242,.7);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px;font-family:inherit}',
+      '.nxT2Ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}',
+      '.nxT2L{font-size:13px;font-weight:600;line-height:1.1;text-align:center}',
+      '.nxT2S.on{color:#fff}',
+      '.nxT2S.on .nxT2Ic{background:#c9a227;border-color:#c9a227;color:#080808;box-shadow:0 7px 17px rgba(201,162,39,.4)}',
+      '.nxT2S:focus-visible{outline:2px solid #c9a227;outline-offset:2px;border-radius:12px}',
+      '.nxT2Der{flex:1;min-width:0}',
+      '.nxT2Tit{font-size:15px;font-weight:800;color:#fff;margin:6px 10px 6px}',
+      '.nxT2Der .nxTNav{min-height:46px;font-size:14px}',
+      'html.nx-studio body #v-pos .nxTSide.nxT2on{width:304px;flex:0 0 304px}',
+      '.nxT2Der .nxTNav,html.nx-studio body #v-pos .nxT2Der .nxTNav{width:calc(100% - 16px);margin:3px 8px}',
+      '@media(max-width:860px){html.nx-studio body #v-pos .nxTSide.nxT2on,.nxTSide.nxT2on{width:min(320px,calc(100vw - 20px))}}',
       '.nxTUser{display:flex;align-items:center;gap:10px;padding:4px 4px 10px}',
       '.nxTAva{width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#818cf8,#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px;flex-shrink:0}',
       '.nxTUser b{font-size:12.5px;display:block;color:#fff}',
@@ -13004,6 +13046,7 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
       '.nxTLogout:active{background:rgba(255,255,255,.12)}',
       /* Área principal */
       '.nxTMain{margin-left:240px;min-width:0;padding:18px 18px 60px}',
+      '.nxTSide.nxT2on~.nxTMain{margin-left:304px}',
       '.nxTMain .nxInicio,.nxTMain .nxCtaRep{max-width:1100px}',
       '.nxTTop{display:none}',
       '.nxTBackdrop{display:none;position:fixed;inset:0;background:rgba(15,16,40,.45);z-index:115}',

@@ -1,7 +1,16 @@
 {
-  "version": "60.00",
+  "version": "60.01",
   "url": "https://studiord.net/index.html",
   "cambios": [
+    {
+      "version": "60.01",
+      "fecha": "2026-12-17",
+      "notas": [
+        "Financiamiento: el contrato ya dice bien el interés. Con un plan de una sola tasa salía «0 cuota(s) al 7 % y el resto al 0 %»; ahora dice «7 % en cada cuota», que es lo que se cobra.",
+        "Si un plan tiene dos tasas, el contrato lo explica así: «7 % en las primeras 3 cuotas y 5 % en las demás».",
+        "En Ajustes → Contrato hay una palabra nueva que se llena sola: {{tasas}}. El resto del contrato no cambió."
+      ]
+    },
     {
       "version": "60.00",
       "fecha": "2026-12-11",

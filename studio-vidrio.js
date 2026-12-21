@@ -231,6 +231,10 @@
       apagarYa();
     },{passive:true,capture:true});
   }
+  // 11-dic (movido aquí el 21-dic): si la pantalla se volvió a dibujar y el elemento iluminado ya no existe,
+  // se apaga la luz (antes quedaba un recuadro «fantasma»). Vivía por error en el bloque del brillo fijo,
+  // donde actual/prev/apagar no existen: lanzaba «actual is not defined» cada 2 s.
+  setInterval(function(){if(!document.hidden&&((actual&&!actual.isConnected)||(prev&&!prev.isConnected)))apagar();},1000);
 })();
 
 /* 2) BRILLO FIJO en lo elegido (port de parches-brillo-fijo.js de NEXUS PRO 59.07, sin la parte de WhatsApp). */
@@ -274,8 +278,6 @@
   }
   function revisar(){
     raf=0;
-    // 11-dic: si la pantalla se volvió a dibujar y el elemento iluminado ya no existe, se apaga la luz (antes quedaba un recuadro «fantasma»).
-    if((actual&&!actual.isConnected)||(prev&&!prev.isConnected))apagar();
     var nuevos=[],lista=document.querySelectorAll(SEL),x;
     for(var i=0;i<lista.length&&nuevos.length<60;i++){if(apto(lista[i])&&(x=marcar(lista[i])))nuevos.push(x);}
     for(var j=0;j<marcados.length;j++){if(nuevos.indexOf(marcados[j])<0)desmarcar(marcados[j]);}

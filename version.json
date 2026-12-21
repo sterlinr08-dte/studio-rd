@@ -1,7 +1,14 @@
 {
-  "version": "60.01",
+  "version": "60.02",
   "url": "https://studiord.net/index.html",
   "cambios": [
+    {
+      "version": "60.02",
+      "fecha": "2026-12-21",
+      "notas": [
+        "Se quitó el aviso «Algo salió mal» que salía solo: un detalle del brillo de los botones fallaba cada 2 segundos. No cambia nada de lo que se ve."
+      ]
+    },
     {
       "version": "60.01",
       "fecha": "2026-12-17",

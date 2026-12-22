@@ -853,6 +853,8 @@ const TODOS = [];
 // Lista única (tienda_catalogo_publico): pone precio, disponibilidad y estado de cada artículo o variante.
 // La página nunca la espera: abre con lo último que se guardó en este equipo y se corrige sola al llegar.
 const LISTA_URL = 'https://edbknlkjnlfmkkiizdbe.supabase.co/rest/v1/rpc/tienda_catalogo_publico', LISTA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkYmtubGtqbmxmbWtraWl6ZGJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMjg3MTYsImV4cCI6MjEwNTYwNDcxNn0.WKAda5kdWH9TxT0YbMNhJu-DoLFmXgLyrJFGD7Nr2Ec', LISTA_LS = 'studio_lista_web';
+// Se pide de una vez, antes de armar las tarjetas; se aplica al final, con todo ya en pantalla.
+const LISTA_PEDIDA = fetch(LISTA_URL, { method: 'POST', headers: { apikey: LISTA_KEY, Authorization: 'Bearer ' + LISTA_KEY, 'Content-Type': 'application/json' }, body: '{}' }).then(r => r.ok ? r.json() : null).catch(() => null);
 function aplicarLista(l) {
   if (!Array.isArray(l) || !l.length) return false;
   const m = new Map(l.map(x => [Number(x.id), x]));
@@ -1362,13 +1364,13 @@ document.getElementById('anio').textContent = new Date().getFullYear();
   window.pedidoTienda = { pintarAccion, resumen };
   // La lista de STUDIO llega después de pintar: corrige tarjetas, portada y pedido sin recargar.
   // Si no responde, se queda lo que ya se ve.
-  fetch(LISTA_URL, { method: 'POST', headers: { apikey: LISTA_KEY, 'Content-Type': 'application/json' }, body: '{}' })
-    .then(r => r.ok ? r.json() : null).then(l => {
+  const portada = () => { const h = CATALOGO.gMovilidad.find(p => p.nombre === document.getElementById('hero-modelo').textContent.trim()); if (h) document.getElementById('hero-estado').innerHTML = badge(h.estado || ''); };
+  portada();
+  LISTA_PEDIDA.then(l => {
       if (!aplicarLista(l)) return;
       try { localStorage.setItem(LISTA_LS, JSON.stringify({ t: Date.now(), l: l })); } catch (e) {}
       TODOS.forEach(t => { const sec = document.getElementById(t.id); if (sec) pintarVenta(sec, t.p, t.p.variantes ? t.p.variantes[+sec.dataset.k || 0] : null); });
-      const h = CATALOGO.gMovilidad.find(p => p.nombre === document.getElementById('hero-modelo').textContent.trim());
-      if (h) document.getElementById('hero-estado').innerHTML = badge(h.estado || '');
+      portada();
       resumen();
     }).catch(() => {});
 })();

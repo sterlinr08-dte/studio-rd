@@ -11,7 +11,8 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function toast(t, m, s) { try { window.toast && window.toast(t, m, s); } catch (e) {} }
   const num = v => v == null || v === '' ? '' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
-  const leer = t => { const x = String(t).replace(/[^\d.]/g, ''); return x === '' ? null : Number(x); };
+  // Mismo lector de montos de todo el POS: «18.500» y «18,500» son dieciocho mil quinientos.
+  const leer = t => /\d/.test(t) ? window.nxMoney.parse(t) : null;
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const ERR = { SOLO_ADMIN_GERENTE: 'Solo el administrador o el gerente pueden cambiar la lista', PRECIO_MAYOR_INVALIDO: 'Falta un precio al por mayor', PRECIO_WEB_INVALIDO: 'Hay un precio web que no es válido', WEB_MENOR_QUE_MAYOR: 'Un precio web quedó más bajo que el precio al por mayor', ARTICULO_NO_EXISTE: 'Un artículo ya no está en la lista. Vuelve a cargarla.' };
   const FILTROS = [['todos', 'Todos'], ['web', 'En la web'], ['mayor', 'Al por mayor'], ['no', 'No disponibles']];
@@ -46,8 +47,8 @@
       + '<button type="button" class="nxLwRes" aria-expanded="' + abiertos.has(o.id) + '" aria-controls="' + id + '"><span class="nxLwFoto">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="" loading="lazy">' : '') + '</span>'
       + '<span class="nxLwNom"><b>' + esc(x.nombre) + '</b><small data-ve>' + esc('Web: ' + seVe(x)) + '</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></button>'
       + '<div class="nxLwEd" id="' + id + '">'
-      + '<label class="nxLwC">Precio web<input type="text" inputmode="decimal" autocomplete="off" data-lw="web" value="' + num(x.web) + '" placeholder="Sin precio"></label>'
-      + '<label class="nxLwC">Precio al por mayor<input type="text" inputmode="decimal" autocomplete="off" data-lw="mayor" value="' + num(x.mayor) + '"></label>'
+      + '<label class="nxLwC">Precio web<input type="text" inputmode="decimal" autocomplete="off" data-nx-money="entero" data-lw="web" value="' + num(x.web) + '" placeholder="Sin precio"></label>'
+      + '<label class="nxLwC">Precio al por mayor<input type="text" inputmode="decimal" autocomplete="off" data-nx-money="entero" data-lw="mayor" value="' + num(x.mayor) + '"></label>'
       + '<label class="nxLwC">Etiqueta<select data-lw="estado">' + ETIQ.map(z => '<option value="' + z[0] + '"' + ((x.estado || '') === z[0] ? ' selected' : '') + '>' + z[1] + '</option>').join('') + '</select></label>'
       + '<div class="nxLwCs">' + casilla(x, 'disp_web', 'Disponible en la web') + casilla(x, 'disp_mayor', 'Disponible al por mayor') + '</div>'
       + '<p class="nxLwErr" role="alert">' + esc(e) + '</p></div></div>';

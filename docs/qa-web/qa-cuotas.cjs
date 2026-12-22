@@ -32,7 +32,7 @@ async function tienda(b, w, h) {
   ok(!(await p.isVisible('#cu-form')), 'solo se ve la confirmación'); await p.click('#cu-ok [data-cu-cerrar]'); ok(!(await p.isVisible('#cu')) && !(await p.evaluate(() => document.documentElement.classList.contains('cu-abierta'))), 'cierra y devuelve el movimiento');
   await p.evaluate(() => document.querySelector('[data-cuota]').click()); await p.waitForTimeout(150); const ops = await p.$$eval('#cu-art option', o => o.map(x => x.textContent)); ok(ops.length === 20 && !ops.some(x => /N9|32"|XBW/.test(x)), '«Calcular mi cuota» lista solo lo que está a la venta (' + ops.length + ')');
   await p.selectOption('#cu-art', '11'); await p.waitForTimeout(150); ok(/por consultar/.test(await res()) && !/RD\$/.test(await res()), 'monta carga hidráulica: por consultar'); await p.keyboard.press('Escape'); ok(!(await p.isVisible('#cu')), 'Escape cierra');
-  cae = true; await abre('#p-lq-pp'); await p.waitForFunction(() => !/Calculando/.test(document.getElementById('cu-res').innerText)); ok(/No pudimos calcular/.test(await res()), 'sin conexión lo dice'); ok(!errs.length, 'sin errores ' + errs.join()); await p.close();
+  cae = true; await abre('#p-lq-pp'); await p.waitForFunction(() => !/Calculando/.test(document.getElementById('cu-res').innerText)); ok(/Sin conexión/.test(await res()), 'sin conexión lo dice'); ok(!errs.length, 'sin errores ' + errs.join()); await p.close();
 }
 async function pos(b, w, h, rol) {
   console.log(`\n--- POS ${w} · ${rol}`);
@@ -42,7 +42,7 @@ async function pos(b, w, h, rol) {
   await p.evaluate(() => window.nxPosTab('cuotas')); await p.waitForTimeout(700);
   if (rol === 'cajero') { ok(!/Pedidos de la web/.test(await p.innerText('.nxF2')) && !llamadas.some(x => x[1] === 'pos_crm' && /web/.test(x[2])), 'sin permiso de CRM no se ve'); await p.close(); return; }
   await p.click('.ffBig:has-text("Pedidos de la web")'); await p.waitForTimeout(200); const t = await p.innerText('.nxF2');
-  ok(/onerror/.test(t) && !(await p.evaluate(() => window.xss)), 'lo que escribe el público sale como texto'); ok(/4,355/.test(t) && /por consultar/.test(t), 'dice lo que vio el cliente');
+  ok(/onerror/.test(t) && !(await p.evaluate(() => window.xss)), 'lo que escribe el público sale como texto'); ok(/4,355/.test(t) && /por consultar/i.test(t), 'dice lo que vio el cliente');
   const m = await chicos(p, '.nxF2'); ok(!m.m.filter(x => !/nxF2Back/.test(x)).length && m.ov <= 0, 'medidas ' + JSON.stringify(m)); if (CAPS) { await p.evaluate(() => { document.querySelector('.ffCob b').textContent = 'ANA RUIZ'; }); await p.screenshot({ path: `${CAPS}/web-${w}-${rol}.png` }); }
   await p.evaluate(() => window.nxFinWebSolicitud('w1')); await p.waitForTimeout(300);
   ok(await p.inputValue('#ffNTel') === '8095557777' && /onerror/.test(await p.inputValue('#ffNNom')), 'cliente nuevo ya escrito');

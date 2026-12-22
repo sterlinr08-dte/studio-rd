@@ -13289,14 +13289,14 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
   }
   function finV2Atraso(c) { return c.pagado ? 0 : diasAtraso(c); }
   function finV2EstadoFin(f) {
-    if (f.estado === 'cancelado') return { key: 'cancelado', label: 'CANCELADO', cls: 'gris' };
-    if (f.estado === 'castigado') return { key: 'castigado', label: 'INCOBRABLE', cls: 'gris' };
-    if (f.estado === 'refinanciado') return { key: 'refinanciado', label: 'REFINANCIADO', cls: 'gris' };
-    if (f.estado === 'saldado') return { key: 'saldado', label: 'SALDADO', cls: 'ok' };
+    if (f.estado === 'cancelado') return { key: 'cancelado', label: 'Cancelado', cls: 'gris' };
+    if (f.estado === 'castigado') return { key: 'castigado', label: 'Incobrable', cls: 'gris' };
+    if (f.estado === 'refinanciado') return { key: 'refinanciado', label: 'Refinanciado', cls: 'gris' };
+    if (f.estado === 'saldado') return { key: 'saldado', label: 'Saldado', cls: 'ok' };
     const cs = cuotasDe(f.id); const venc = cs.filter(c => !c.pagado && finV2Atraso(c) > 0);
-    if (venc.length) { const d = Math.max.apply(null, venc.map(finV2Atraso)); return { key: 'vencido', label: 'ATRASADA ' + d + (d === 1 ? ' DÍA' : ' DÍAS'), cls: 'bad' }; }
-    const hoyK = hoyISOPos(); if (cs.some(c => !c.pagado && String(c.fecha_venc).slice(0, 10) === hoyK)) return { key: 'hoy', label: 'PAGA HOY', cls: 'warn' };
-    if (f.contrato_texto && !f.firma_cliente) return { key: 'sinfirma', label: 'SIN FIRMA', cls: 'info' };
+    if (venc.length) { const d = Math.max.apply(null, venc.map(finV2Atraso)); return { key: 'vencido', label: 'Atrasado ' + d + (d === 1 ? ' día' : ' días'), cls: 'bad' }; }
+    const hoyK = hoyISOPos(); if (cs.some(c => !c.pagado && String(c.fecha_venc).slice(0, 10) === hoyK)) return { key: 'hoy', label: 'Paga hoy', cls: 'warn' };
+    if (f.contrato_texto && !f.firma_cliente) return { key: 'sinfirma', label: 'Sin firma', cls: 'info' };
     return { key: 'aldia', label: 'Al día', cls: 'ok' };
   }
   function finV2Kpis() {
@@ -13346,7 +13346,7 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
   }
   // Nombre de quien usa la app (nomAdmin() lee window.sesion, que con sesión «let» no existe y da «Admin»).
   function finYo() { const s = curSesPOS(); return (s && s.nom) || nomAdmin(); }
-  function finTerminosTxt(pl) { return pl ? pl.num_cuotas + ' pagos ' + finFrecPlural(pl.frecuencia) : ''; }
+  function finTerminosTxt(pl) { return pl ? pl.num_cuotas + ' cuotas ' + finFrecPlural(pl.frecuencia) : ''; }
   async function finV2RecargarLedger() {
     const g = (t, q) => getAPI().get(t, q).catch(() => null);
     const [fins, fcuo, finpag, so] = await Promise.all([
@@ -13397,7 +13397,7 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
 .nxF2Back{width:44px;height:44px;border-radius:10px;border:1px solid var(--f2-line);background:#fff;display:flex;align-items:center;justify-content:center;color:#475569;cursor:pointer;flex-shrink:0}
 .nxF2Card{background:#fff;border:1px solid var(--f2-line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .nxF2Card .h{font-size:12px;font-weight:800;color:var(--f2-ink);display:flex;justify-content:space-between;align-items:center;gap:8px}
-.nxF2Lbl{font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--f2-steel);text-transform:uppercase}
+.nxF2Lbl{font-size:13px;font-weight:600;color:var(--f2-steel)}
 .nxF2Big{font-family:var(--f2-mono);font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1;color:var(--f2-ink)}
 .nxF2Mono{font-family:var(--f2-mono);font-variant-numeric:tabular-nums;font-weight:600}
 .nxF2G3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:10px;border-top:1px solid #f1f5f9}
@@ -13426,7 +13426,7 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
 .nxF2F input:focus,.nxF2F select:focus,.nxF2F textarea:focus{outline:none;border-color:var(--f2-blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
 .nxF2Note{background:#f8fafc;border-radius:10px;padding:10px 12px;font-size:11px;color:#475569;line-height:1.5}
 .nxF2Tbl{display:grid;grid-template-columns:22px 1fr 1fr 1fr 1fr;gap:6px;font-size:11px;font-family:var(--f2-mono);padding:5px 0;border-bottom:1px solid #f8fafc;align-items:center}
-.nxF2Tbl.hd{font-family:inherit;color:#94a3b8;font-weight:800;text-transform:uppercase;font-size:10px;border-bottom:1px solid #f1f5f9}
+.nxF2Tbl.hd{font-family:inherit;color:var(--f2-steel);font-weight:600;font-size:12px;border-bottom:1px solid #f1f5f9}
 .nxF2Tbl .r{text-align:right}.nxF2Tbl .m{color:var(--f2-steel)}.nxF2Tbl .b{font-weight:700}
 .nxF2Tbl6{grid-template-columns:22px 1fr 1fr 1fr 1fr 1fr}
 .nxF2Pick{position:relative}.nxF2PickList{position:absolute;left:0;right:0;top:46px;z-index:30;background:#fff;border:1px solid var(--f2-line);border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.10);max-height:260px;overflow:auto}
@@ -13451,18 +13451,19 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
     document.head.appendChild(s);
   }
   function finV2HeaderHTML(t, s, back, extra) {
-    return `<div class="nxF2Head">${back ? `<button type="button" class="nxF2Back" aria-label="Volver" onclick="window.nxFinV2Go('${back}')"><i class="ti ti-arrow-left"></i></button>` : `<div class="ico"><i class="ti ti-calendar-dollar"></i></div>`}<div style="flex:1;min-width:0"><div class="t">${esc(t)}</div><div class="s">${esc(s || '')}</div></div>${extra || ''}</div>`;
+    return `<div class="nxF2Head">${back ? `<button type="button" class="nxF2Back" aria-label="Volver" onclick="window.nxFinV2Go('${back}')"><i class="ti ti-arrow-left"></i></button>` : `<div class="ico"><i class="ti ti-calendar-dollar"></i></div>`}<div style="flex:1;min-width:0"><div class="t">${esc(t)}</div>${s ? `<div class="s">${esc(s)}</div>` : ''}</div>${extra || ''}</div>`;
   }
   function finPestHTML(k, extra) {
     const admin = puedeVerMin(); _finPest = k;
     const n = { aprobacion: _finSols.filter(s => s.estado === 'pendiente').length, cobrar: finHoyLista().length };
     const P = [['cartera', 'Solicitudes', 'ti-file-text'], ['aprobacion', 'Por aprobar', 'ti-checklist'], ['cobrar', 'Cobrar', 'ti-cash'], ['reportes', 'Reportes', 'ti-chart-bar']].filter(x => admin || x[0] === 'cartera' || x[0] === 'cobrar');
     const ic = (l, i, f) => `<button type="button" class="nxF2Back" aria-label="${l}" title="${l}" onclick="${f}"><i class="ti ${i}"></i></button>`;
-    return finV2HeaderHTML('Financiamiento', { cartera: 'Solicitudes y pedidos de clientes', aprobacion: 'Lo que espera una decisión', cobrar: 'Busque al cliente y toque «Cobrar»', reportes: 'Cartera y resultados' }[k], null, (extra || '') + (admin ? ic('Planes e interés', 'ti-adjustments-horizontal', "window.nxFinV2Go('planes')") : '') + ic('Guía de financiamiento', 'ti-help-circle', 'window.nxFinGuia()'))
+    return finV2HeaderHTML('Financiamiento', '', null, (extra || '') + (admin ? ic('Planes e interés', 'ti-adjustments-horizontal', "window.nxFinV2Go('planes')") : '') + ic('Guía de financiamiento', 'ti-help-circle', 'window.nxFinGuia()'))
       + `<nav class="ffPest" aria-label="Partes de Financiamiento" style="grid-template-columns:repeat(${P.length},minmax(0,1fr))">${P.map(x => `<button type="button"${x[0] === k ? ' aria-current="page"' : ''} onclick="window.nxFinV2Go('${x[0]}')"><i class="ti ${x[2]}" aria-hidden="true"></i><span>${x[1]}</span>${n[x[0]] ? `<b aria-label="${n[x[0]]} por atender">${n[x[0]]}</b>` : ''}</button>`).join('')}</nav>`;
   }
   // Fila de una solicitud (Solicitudes y Por aprobar).
-  function finSolFila(s) { const pl = finPlanEfectivo(s); const cls = s.estado === 'pendiente' ? 'warn' : s.estado === 'aprobada' ? 'ok' : 'gris'; return `<div class="nxF2Row" onclick="window.nxFinV2Go('aprobacion','${s.id}')"><div class="top"><div class="who"><div class="nxF2Av ${s.estado === 'pendiente' ? '' : 'gris'}">${finIniciales(s.cliente_nombre).ini}</div><div style="min-width:0"><div class="nm">${esc(s.cliente_nombre || '')}</div><div class="ds">${esc(s.codigo || '')} · ${esc((s.items || []).map(i => i.nombre).join(', '))}</div></div></div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${s.estado === 'pendiente' ? finEvBadge(s) + finExpBadge(s) : ''}<span class="nxF2Badge ${cls}">${String(s.estado).toUpperCase()}</span></span></div><div class="bot"><span>${esc(finTerminosTxt(pl))} · inicial ${fmt2(s.inicial)} · ${finFechaCorta(s.created_at)}</span><span class="amt">${fmt2(s.precio_total - s.inicial)}</span></div></div>`; }
+  function finMay(t) { t = String(t || '').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function finSolFila(s) { const pl = finPlanEfectivo(s); const cls = s.estado === 'pendiente' ? 'warn' : s.estado === 'aprobada' ? 'ok' : 'gris'; return `<div class="nxF2Row" onclick="window.nxFinV2Go('aprobacion','${s.id}')"><div class="top"><div class="who"><div class="nxF2Av ${s.estado === 'pendiente' ? '' : 'gris'}">${finIniciales(s.cliente_nombre).ini}</div><div style="min-width:0"><div class="nm">${esc(s.cliente_nombre || '')}</div><div class="ds">${esc(s.codigo || '')} · ${esc((s.items || []).map(i => i.nombre).join(', '))}</div></div></div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${s.estado === 'pendiente' ? finEvBadge(s) + finExpBadge(s) : ''}<span class="nxF2Badge ${cls}">${finMay(s.estado)}</span></span></div><div class="bot"><span>${esc(finTerminosTxt(pl))} · inicial ${fmt2(s.inicial)} · ${finFechaCorta(s.created_at)}</span><span class="amt">${fmt2(s.precio_total - s.inicial)}</span></div></div>`; }
   // ══ «Financiamiento fácil» (29-sep-2026) — inicio del módulo, Cobrar cuota y Quién paga hoy ══════════
   // Arriba, tres botones grandes para todos. Empleados (cajero, vendedor): solo eso y sus solicitudes.
   // Admin/gerente: los mismos botones + por aprobar, cobranza, reportes, planes y la cartera completa.
@@ -13497,7 +13498,7 @@ html.nx-studio #v-pos .ffPest button[aria-current]{background:#0A0A0A;color:#FFF
 .ffPest b{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fee2e2;color:#b91c1c;font:700 13px/20px var(--f2-mono);text-align:center}
 .ffPest button:focus-visible{outline:2px solid var(--ff-gold-d);outline-offset:2px}
 .ffTit{font-size:15px;font-weight:700;color:var(--ff-ink);margin:16px 0 8px}
-.ffSec{font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--f2-steel);text-transform:uppercase;margin:14px 0 8px}
+.ffSec{font-size:15px;font-weight:700;color:var(--ff-ink);margin:14px 0 8px}
 .ffGuiaBtn{width:auto!important;padding:0 12px;gap:6px;font:600 13px inherit;font-family:inherit}
 .ffAviso{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.45;margin-bottom:10px;border:1px solid}
 .ffAviso>i{font-size:20px;flex-shrink:0;margin-top:1px}.ffAviso>div{flex:1;min-width:0}.ffAviso ul{margin:4px 0 0;padding-left:18px}.ffAviso .nxF2Btn{flex-shrink:0;min-height:40px;font-size:12px}
@@ -13579,7 +13580,7 @@ html.nx-studio #v-pos .ffCobAcc .nxF2Btn{min-height:46px;height:auto}html.nx-stu
 .ffWinDrag{display:none}
 .overlay.ffWin .ffWinFt.ffApilar .nxF2Btn.p{flex:1 1 100%}
 .overlay.ffWin .ffWinFt.ffApilar .nxF2Btn:not(.p){flex:1 1 calc(50% - 5px)}
-.ffWinHc .nxF2Lbl,.ffWinHc .nxF2K>span:first-child{text-transform:uppercase;letter-spacing:.04em}
+.ffWinHc .nxF2Lbl,.ffWinHc .nxF2K>span:first-child{letter-spacing:0}
 .ffWin .nxF2F input,.ffWin .nxF2F select,.ffWin .nxF2F textarea{font-size:16px}
 .ffWin .ffCobCli{margin-bottom:10px}
 @media (max-width:720px){
@@ -13621,21 +13622,21 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const big = (cls, ic, t, sub, go, bdg) => `<button type="button" class="ffBig ${cls}" onclick="window.nxFinV2Go('${go}')"><span class="ic"><i class="ti ${ic}"></i></span><span class="txt"><b>${t}</b><small>${sub}</small></span>${bdg ? `<span class="bdg">${bdg}</span>` : ''}</button>`;
     return finPestHTML('cartera') + `
       <div class="ffBig3${_finWeb ? '' : ' dos'}">
-        ${big('p', 'ti-file-plus', 'Nueva solicitud', 'Cliente, artículo y condiciones en 5 pasos', 'solicitud')}
-        ${big('', 'ti-calculator', 'Consultar / Cotizar', 'Calcula la cuota sin guardar nada', 'cotizar')}
-        ${_finWeb ? big('', 'ti-world', 'Pedidos de la web', _finWeb.length ? 'Clientes por llamar' : 'Ninguno por atender', 'web', _finWeb.length || '') : ''}
+        ${big('p', 'ti-file-plus', 'Nueva solicitud', '5 pasos', 'solicitud')}
+        ${big('', 'ti-calculator', 'Cotizar', 'Sin guardar', 'cotizar')}
+        ${_finWeb ? big('', 'ti-world', 'Pedidos de la web', _finWeb.length ? 'Por llamar' : 'Ninguno', 'web', _finWeb.length || '') : ''}
       </div>
-      <div class="ffTit">${admin ? 'Todas las solicitudes' : 'Mis solicitudes'}</div>
-      <div data-pag10="fin-solicitudes">${l.length ? l.map(finSolFila).join('') : '<div class="nxF2Note">Todavía no hay solicitudes. Toque «Nueva solicitud» para empezar.</div>'}</div>`;
+      <div class="ffTit">${admin ? 'Todas' : 'Mías'} · ${l.length}</div>
+      <div data-pag10="fin-solicitudes">${l.length ? l.map(finSolFila).join('') : '<div class="nxF2Note">Sin solicitudes</div>'}</div>`;
   }
   // ── Pedidos de la web: el cliente pidió cuotas en studiord.net. Aquí se le llama, se pasa a solicitud normal o se descarta.
   function finWebHTML() {
     const l = _finWeb || [];
-    return finV2HeaderHTML('Pedidos de la web', 'Clientes que pidieron cuotas en la página', 'cartera') + (l.length ? l.map(o => {
+    return finV2HeaderHTML('Pedidos de la web', '', 'cartera') + (l.length ? l.map(o => {
       const w = o.web || {}, num = waNum(o.telefono);
-      return `<div class="ffCob ffWebC"><div class="ffCobTop"><div style="min-width:0"><b>${esc(o.nombre)}</b><small>${esc(o.telefono || '')} · ${esc(finFechaCorta(new Date(new Date(o.created_at).getTime() - 4 * 3600000).toISOString()))}${o.asignado_nombre ? ' · ' + esc(o.asignado_nombre) : ''}</small><small>${esc(w.articulo || '')} · ${fmt2(w.precio)}</small><small>Inicial ${fmt2(w.inicial)} · ${Number(w.cuotas)} cuotas</small></div><div class="ffCobMonto">${w.cuota ? `<b>${fmt2(w.cuota)}</b><span>vio al mes</span>` : '<span>Cuota por consultar</span>'}</div></div>
+      return `<div class="ffCob ffWebC"><div class="ffCobTop"><div style="min-width:0"><b>${esc(o.nombre)}</b><small>${esc(o.telefono || '')} · ${esc(finFechaCorta(new Date(new Date(o.created_at).getTime() - 4 * 3600000).toISOString()))}${o.asignado_nombre ? ' · ' + esc(o.asignado_nombre) : ''}</small><small>${esc(w.articulo || '')} · ${fmt2(w.precio)}</small><small>Inicial ${fmt2(w.inicial)} · ${Number(w.cuotas)} cuotas</small></div><div class="ffCobMonto">${w.cuota ? `<b>${fmt2(w.cuota)}</b><span>al mes</span>` : '<span>Por consultar</span>'}</div></div>
         <div class="ffCobAcc ffWebAcc"><button type="button" class="nxF2Btn p" onclick="window.nxFinWebSolicitud('${esc(o.id)}')"><i class="ti ti-file-plus"></i> Pasar a solicitud</button>${num ? `<button type="button" class="nxF2Btn" onclick="window.nxFinWebWA('${esc(o.id)}')"><i class="ti ti-brand-whatsapp" style="color:#16a34a"></i> WhatsApp</button>` : ''}<button type="button" class="nxF2Btn" onclick="window.nxFinWebDescartar('${esc(o.id)}')">Descartar</button></div></div>`;
-    }).join('') : '<div class="nxF2Note">No hay pedidos de la web por atender.</div>');
+    }).join('') : '<div class="nxF2Note">Sin pedidos</div>');
   }
   const finWebDe = id => (_finWeb || []).find(x => String(x.id) === String(id));
   // Solo abre WhatsApp con el saludo escrito; quien atiende decide si lo envía.
@@ -13695,7 +13696,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     if (l.length) return l.map(x => finCobFilaHTML(x.f, x)).join('');
     const msg = q.length >= 2 ? 'No hay cuotas pendientes con esa búsqueda. Revisa lo que escribiste.'
       : !_fins.some(f => f.estado === 'activo') ? 'Todavía no hay financiamientos activos.'
-      : _ffCobF === 'hoy' ? 'Todos están al día. No hay cuotas que cobrar hoy.' : _ffCobF === 'atrasados' ? 'Nadie está atrasado.' : 'No hay cuotas pendientes.';
+      : _ffCobF === 'hoy' ? 'Nadie paga hoy' : _ffCobF === 'atrasados' ? 'Nadie atrasado' : 'No hay cuotas pendientes.';
     return `<div class="nxF2Card" style="align-items:center;text-align:center;color:var(--f2-steel);font-size:13px;padding:26px"><i class="ti ti-mood-happy" style="font-size:28px"></i>${msg}</div>`;
   }
   function finCobrarChipsHTML() {
@@ -13707,14 +13708,13 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const mod = finCobModelo(); const hoyK = hoyISOPos();
     const venc = mod.reduce((s, x) => s + x.vencido, 0);
     const pagHoy = (_finPagos || []).filter(p => finPagoFecha(p) === hoyK).reduce((s, p) => s + (p.tipo === 'reversa' ? -1 : 1) * Number(p.monto || 0), 0);
-    return `<div class="nxF2Card ffCobRes"><div class="nxF2Line"><span>Atrasado sin cobrar</span><b class="nxF2Mono">${fmt2(venc)}</b></div><div class="nxF2Line"><span>Cobrado hoy</span><b class="nxF2Mono">${fmt2(pagHoy)}</b></div><div class="nxF2Line"><span>Clientes con más de 30 días</span><b class="nxF2Mono">${mod.filter(x => x.prio === 'critico').length}</b></div></div>`;
+    return `<div class="nxF2Card ffCobRes"><div class="nxF2Line"><span>Atrasado</span><b class="nxF2Mono">${fmt2(venc)}</b></div><div class="nxF2Line"><span>Cobrado hoy</span><b class="nxF2Mono">${fmt2(pagHoy)}</b></div><div class="nxF2Line"><span>Más de 30 días</span><b class="nxF2Mono">${mod.filter(x => x.prio === 'critico').length}</b></div></div>`;
   }
   function finCobrarHTML() {
     const excel = puedeVerMin() ? `<button type="button" class="nxF2Back" aria-label="Exportar a Excel" onclick="window.nxFinCobExcel()"><i class="ti ti-file-spreadsheet"></i></button>` : null;
     return finPestHTML('cobrar', excel) + finCajaAvisoHTML() + finCobrarResumenHTML() + `
-      <div class="nxF2F ffBuscar" style="margin-bottom:10px"><label for="ffCobQ">Cédula, teléfono o nombre del cliente</label><input id="ffCobQ" type="search" autocomplete="off" placeholder="Ej.: 001-1234567-8, 809… o Juan" value="${esc(_ffCobQ)}" oninput="window.nxFinCobrarBuscar(this.value)"></div>
+      <div class="nxF2F ffBuscar" style="margin-bottom:10px"><label for="ffCobQ">Cliente</label><input id="ffCobQ" type="search" autocomplete="off" placeholder="Nombre, cédula o teléfono" value="${esc(_ffCobQ)}" oninput="window.nxFinCobrarBuscar(this.value)"></div>
       <div class="nxF2Chips" id="ffCobChips">${finCobrarChipsHTML()}</div>
-      <div style="font-size:12.5px;color:var(--f2-steel);margin:2px 0 8px">Primero los más atrasados. «Recordar» abre WhatsApp con el mensaje listo; tú decides si lo envías.</div>
       <div id="ffCobLista" data-pag10="fin-cobrar">${finCobrarListaHTML()}</div>`;
   }
   window.nxFinCobrarBuscar = function (v) { _ffCobQ = v || ''; const el = document.getElementById('ffCobLista'); if (el) el.innerHTML = finCobrarListaHTML(); };
@@ -13767,7 +13767,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const fr = (k, t) => `<button type="button" class="${c.frecuencia === k ? 'on' : ''}" data-f="${k}" onclick="window.nxFinCotSet('frecuencia','${k}')">${t}</button>`;
     const chip = n => `<button type="button" class="nxF2Chip ${Number(c.num_cuotas) === n ? 'on' : ''}" onclick="window.nxFinCotSet('num_cuotas',${n})">${n}</button>`;
     const iniTxt = c.iniModo === 'pct' ? (c.iniPct != null ? c.iniPct : '') : (c.inicial != null ? c.inicial : '');
-    return finV2HeaderHTML('Consultar / Cotizar', 'Calcula la cuota sin guardar nada', 'cartera') + `
+    return finV2HeaderHTML('Cotizar', '', 'cartera') + `
       <div class="nxF2Card"><div class="h">Monto a financiar</div>
         <div id="cotProdSlot" class="nxF2Slot">${finSolSearchBoxHTML('fincot')}</div>
         ${c.concepto ? `<div class="ffLinea ok" id="cotConcepto"><i class="ti ti-check"></i> ${esc(c.concepto)}</div>` : ''}
@@ -14081,7 +14081,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
       main = `<div class="nxF2Card"><div class="h">Pagos (${pl.length})</div>${pl.length ? pl.map(x => `<div class="nxF2Line"><span>${finFechaCorta(finPagoFecha(x.p))} · ${esc(x.f.codigo || '')} · cuota ${(finCuotaDe(x.p.cuota_id) || {}).numero || '?'}${x.p.metodo ? ' · ' + esc(x.p.metodo) : ''}${x.p.tipo === 'reversa' ? ' · ANULADO' : ''}</span><span class="nxF2Mono" style="${x.p.tipo === 'reversa' ? 'color:#b91c1c' : ''}">${x.p.tipo === 'reversa' ? '−' : ''}${fmt2(x.p.monto)}</span></div>`).join('') : '<div class="nxF2Note">Sin pagos registrados.</div>'}</div>`;
     } else if (_hcTabF === 'eval') {
       const sols = _finSols.filter(s => String(s.cliente_id) === String(_hcCli)).slice().sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
-      main = `<div class="nxF2Card"><div class="h">Solicitudes y evaluaciones (${sols.length})</div>${sols.length ? sols.map(s => `<div class="nxF2Row" onclick="document.getElementById('nxFinHc').remove();window.nxFinV2Go('aprobacion','${s.id}')"><div class="top"><div style="min-width:0"><div class="nm">${esc(s.codigo || '')} · ${fmt2(s.precio_total)}</div><div class="ds">${finFechaCorta(s.created_at)} · ${esc(String(s.estado).toUpperCase())}${s.evaluacion && s.evaluacion.recomendacion ? ' · ' + esc(s.evaluacion.recomendacion) : ''}</div></div>${finEvBadge(s)}</div></div>`).join('') : '<div class="nxF2Note">Sin solicitudes.</div>'}</div>`;
+      main = `<div class="nxF2Card"><div class="h">Solicitudes y evaluaciones (${sols.length})</div>${sols.length ? sols.map(s => `<div class="nxF2Row" onclick="document.getElementById('nxFinHc').remove();window.nxFinV2Go('aprobacion','${s.id}')"><div class="top"><div style="min-width:0"><div class="nm">${esc(s.codigo || '')} · ${fmt2(s.precio_total)}</div><div class="ds">${finFechaCorta(s.created_at)} · ${esc(finMay(s.estado))}${s.evaluacion && s.evaluacion.recomendacion ? ' · ' + esc(s.evaluacion.recomendacion) : ''}</div></div>${finEvBadge(s)}</div></div>`).join('') : '<div class="nxF2Note">Sin solicitudes.</div>'}</div>`;
     }
     const caps = fins.map(f => Number(f.monto_financiado || 0)).filter(x => x > 0), maxCap = caps.length ? Math.max.apply(null, caps) : 0;
     const montoRec = sc.s == null ? 0 : sc.s >= 65 ? Math.round(maxCap * 1.2 / 1000) * 1000 : sc.s >= 45 ? maxCap : Math.round(maxCap * 0.7 / 1000) * 1000;
@@ -14101,7 +14101,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
         <div class="nxF2Chips">${[['resumen', 'Resumen'], ['fins', 'Financiamientos'], ['pagos', 'Pagos'], ['eval', 'Evaluaciones']].map(t => `<button type="button" class="nxF2Chip ${_hcTabF === t[0] ? 'on' : ''}" onclick="window.nxFinHcTab('${t[0]}')">${t[1]}</button>`).join('')}</div>
         ${main}</div>
         <aside>
-          <div class="nxF2Card"><div class="h">Recomendación del sistema <span class="nxF2Badge ${sc.cls}">${esc(sc.estado.toUpperCase())}</span></div>
+          <div class="nxF2Card"><div class="h">Recomendación del sistema <span class="nxF2Badge ${sc.cls}">${esc(finMay(sc.estado))}</span></div>
             <div class="fevTop"><div class="fevGauge ${sc.cls}" style="--p:${sc.s == null ? 0 : sc.s}"><div><b>${sc.s == null ? '—' : sc.s}</b><span>de 100</span></div></div><div class="fevDesc">${sc.s == null ? 'Aún no tiene financiamientos para evaluar.' : sc.s >= 65 ? 'Historial mayormente positivo. Ha saldado ' + sald + ' financiamiento' + (sald === 1 ? '' : 's') + '.' : sc.s >= 45 ? 'Historial mixto — conviene revisar antes de aprobar otro.' : 'Historial con atrasos — evaluar con cuidado.'}</div></div>
             <div class="nxF2Line"><span>Monto recomendado</span><span class="nxF2Mono" style="color:#15803d">${montoRec > 0 ? fmt2(montoRec) : '—'}</span></div>
             <div class="nxF2Line"><span>Nivel de riesgo</span><span>${esc(sc.riesgo)}</span></div>
@@ -14207,8 +14207,8 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const k = finV2Kpis();
     const chips = [['todos', 'Todos', _fins.length], ['vencidos', 'Atrasados', _fins.filter(f => finV2EstadoFin(f).key === 'vencido').length], ['hoy', 'Pagan hoy', _fins.filter(f => finV2EstadoFin(f).key === 'hoy').length], ['sinfirma', 'Sin firma', _fins.filter(f => f.estado === 'activo' && f.contrato_texto && !f.firma_cliente).length], ['activos', 'Activos', _fins.filter(f => f.estado === 'activo').length], ['saldados', 'Saldados', _fins.filter(f => f.estado === 'saldado').length]];
     return `<div class="ffSec">Cartera · ${(n => n + (n === 1 ? ' activo' : ' activos'))(_fins.filter(f => f.estado === 'activo').length)}</div>
-      <div class="nxF2Card"><div class="nxF2Lbl">Por cobrar (sin interés)</div><div class="nxF2Big">${fmt2(k.capital)}</div>
-        <div class="nxF2G3"><div class="nxF2K"><span>Intereses por cobrar</span><span>${fmt2(k.interes)}</span></div><div class="nxF2K"><span>Atrasado</span><span style="color:#b91c1c">${fmt2(k.vencido)}</span></div><div class="nxF2K"><span>Cobrado este mes</span><span style="color:#15803d">${fmt2(k.cobradoMes)}</span></div></div></div>
+      <div class="nxF2Card"><div class="nxF2Lbl">Capital por cobrar</div><div class="nxF2Big">${fmt2(k.capital)}</div>
+        <div class="nxF2G3"><div class="nxF2K"><span>Interés</span><span>${fmt2(k.interes)}</span></div><div class="nxF2K"><span>Atrasado</span><span style="color:#b91c1c">${fmt2(k.vencido)}</span></div><div class="nxF2K"><span>Cobrado este mes</span><span style="color:#15803d">${fmt2(k.cobradoMes)}</span></div></div></div>
       <div class="nxF2Chips">${chips.map(c => `<button type="button" class="nxF2Chip ${_finV2Filtro === c[0] ? 'on' : ''}" onclick="window.nxFinV2Filtro('${c[0]}')">${c[1]} · ${c[2]}</button>`).join('')}</div>
       <div class="nxF2F" style="margin-bottom:8px"><input type="search" placeholder="Nombre, cédula, teléfono o código…" value="${esc(_finV2Q)}" oninput="window.nxFinV2Buscar(this.value)" autocomplete="off" aria-label="Buscar en la cartera"></div>
       <div id="finV2Lista" data-pag10="fin-cartera">${finV2ListaHTML()}</div>
@@ -14236,14 +14236,14 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const e = _finPlanEdit || { nombre: '', metodo: 'saldo', frecuencia: 'mensual', num_cuotas: 12, cuotas_fase1: 0, tasa1: 5, tasa2: 0, mora_tipo: 'pct', mora_valor: 2, mora_dias_gracia: 3, inicial_min_pct: 20 };
     const ejemplo = (() => { try { const rows = finV2Amortizar(100000, e, hoyISOPos()); const it = rows.reduce((s, r) => s + r.interes, 0); return 'Ejemplo con RD$ 100,000 financiados: ' + e.num_cuotas + ' cuotas, interés total estimado <b class="nxF2Mono">' + fmt2(it) + '</b>, primera cuota ' + fmt2(rows[0].cuota) + '.'; } catch (x) { return ''; } })();
     const cardPlan = p => `<div class="nxF2Card" style="${p.activo ? '' : 'opacity:.75'}">
-      <div class="h"><div><div style="font-size:14px">${esc(p.nombre)}</div><div style="font-size:11px;color:var(--f2-steel);font-weight:600">${finFrecTxt(p.frecuencia)} · ${finMetodoTxt(p)}</div></div><span class="nxF2Badge ${p.activo ? 'ok' : 'gris'}">${p.activo ? 'ACTIVO' : 'INACTIVO'}</span></div>
+      <div class="h"><div><div style="font-size:14px">${esc(p.nombre)}</div><div style="font-size:11px;color:var(--f2-steel);font-weight:600">${finFrecTxt(p.frecuencia)} · ${finMetodoTxt(p)}</div></div><span class="nxF2Badge ${p.activo ? 'ok' : 'gris'}">${p.activo ? 'Activo' : 'Inactivo'}</span></div>
       <div class="nxF2G3"><div class="nxF2K"><span>Pagos · interés por pago</span><span>${finTasasTxt(p)}</span></div><div class="nxF2K"><span>Recargo por atraso</span><span>${esc(finMoraTxt(p))}</span></div><div class="nxF2K"><span>Inicial mínima</span><span>${Number(p.inicial_min_pct || 0)} %</span></div></div>
       <div style="display:flex;gap:6px;justify-content:flex-end"><button type="button" class="nxF2Btn" style="min-height:36px;font-size:11px" onclick="window.nxFinPlanEditar('${p.id}')"><i class="ti ti-pencil"></i> Editar</button><button type="button" class="nxF2Btn" style="min-height:36px;font-size:11px" onclick="window.nxFinPlanToggle('${p.id}')">${p.activo ? 'Desactivar' : 'Activar'}</button></div>
     </div>`;
     const sel = (id, opts, v) => `<select id="${id}" onchange="window.nxFinPlanCalc()">${opts.map(o => `<option value="${o[0]}" ${String(o[0]) === String(v) ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
     const inp = (id, v, extra) => `<input id="${id}" class="mono" inputmode="decimal" value="${esc(v)}" oninput="window.nxFinPlanCalc()" ${extra || ''}>`;
     const usados = _fins.filter(f => f.estado === 'activo' && f.plan_id && f.mora_tipo == null).length;
-    return finV2HeaderHTML('Planes de financiamiento', 'Solo administrador o gerente', _finPest) +
+    return finV2HeaderHTML('Planes de financiamiento', '', _finPest) +
       (usados ? `<div class="ffAviso warn"><i class="ti ti-alert-triangle"></i><div>Cambiar el recargo por atraso de un plan también cambia el recargo de ${usados} financiamiento${usados === 1 ? '' : 's'} activo${usados === 1 ? '' : 's'} con ese plan (hasta aplicar la migración 35, que lo congela al crear cada financiamiento).</div></div>` : '') +
       (_finPlanes.length ? _finPlanes.map(cardPlan).join('') : '<div class="nxF2Note" style="margin-bottom:10px">Aún no hay planes. Crea el primero abajo.</div>') + `
       <div class="nxF2Card"><div class="h">${_finPlanEdit ? 'Editar plan' : 'Nuevo plan'}${_finPlanEdit ? `<button type="button" class="nxF2Btn" style="min-height:32px;font-size:11px" onclick="window.nxFinPlanEditar(null)">Cancelar edición</button>` : ''}</div>
@@ -14959,7 +14959,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const chk = (ok, t) => `<div class="fevChk ${ok ? 'ok' : 'no'}"><i class="ti ${ok ? 'ti-circle-check' : 'ti-circle-dashed'}" aria-hidden="true"></i> ${t}</div>`;
     return `<div class="fevTop">
         <div class="fevGauge ${rec.cls}" style="--p:${ev.score}" role="img" aria-label="Puntuación ${ev.score} de 100"><div><b>${ev.score}</b><span>de 100</span></div></div>
-        <div class="fevRec"><div class="fevStars ${rec.cls}">${stars}</div><div class="fevRecT"><span class="nxF2Badge ${rec.cls}">${esc(rec.txt.toUpperCase())}</span> Riesgo ${esc(rec.riesgo.toLowerCase())}</div><div class="fevDesc">${esc(rec.desc)}</div></div>
+        <div class="fevRec"><div class="fevStars ${rec.cls}">${stars}</div><div class="fevRecT"><span class="nxF2Badge ${rec.cls}">${esc(finMay(rec.txt))}</span> Riesgo ${esc(rec.riesgo.toLowerCase())}</div><div class="fevDesc">${esc(rec.desc)}</div></div>
       </div>
       <div class="fevInd">${ev.ind.map(x => `<div class="fevI"><i class="ti ${x.ic}" aria-hidden="true"></i><span class="t">${esc(x.t)}</span><span class="v nxF2Mono">${esc(x.v)}</span><span class="nxF2Badge ${x.r.cls}">${x.r.t}</span><div class="fevBar"><div class="${x.r.cls}" style="width:${Math.max(2, Math.min(100, x.bar))}%"></div></div></div>`).join('')}</div>
       <div class="fevMonto">
@@ -14979,7 +14979,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const edit = s.estado === 'pendiente' && puedeVerMin();
     const dato = (lbl, v) => `<div class="nxF2K"><span>${lbl}</span><span>${v}</span></div>`;
     const guardada = s.evaluacion ? `<div class="fevMeta">Evaluada ${s.evaluado_en ? 'el ' + finFechaCorta(s.evaluado_en) : ''}${s.evaluado_por ? ' por ' + esc(s.evaluado_por) : ''} · ${s.evaluacion_score != null ? s.evaluacion_score : '—'} de 100 puntos</div>` : '';
-    return `<div class="nxF2Card fevCard" id="fevCard"><div class="h">Evaluación del cliente <span class="nxF2Badge ${s.evaluacion ? ev.rec.cls : 'gris'}">${s.evaluacion ? esc(ev.rec.txt.toUpperCase()) : 'SIN GUARDAR'}</span></div>
+    return `<div class="nxF2Card fevCard" id="fevCard"><div class="h">Evaluación del cliente <span class="nxF2Badge ${s.evaluacion ? ev.rec.cls : 'gris'}">${s.evaluacion ? esc(finMay(ev.rec.txt)) : 'Sin guardar'}</span></div>
       ${guardada}
       <div class="nxF2G2">${dato('Gana al mes', d.ingreso ? fmt2(d.ingreso) : '—')}${dato('Otros ingresos', d.otros ? fmt2(d.otros) : '—')}</div>
       <div class="nxF2G2">${dato('Gastos al mes', d.gastos ? fmt2(d.gastos) : '—')}${dato('Años en el trabajo', d.antig ? d.antig : '—')}</div>
@@ -15024,16 +15024,16 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     } catch (e) { toast('err', 'No se pudo guardar la evaluación', finErrTxt(e)); }
   };
   function finEvBadge(s) {
-    if (s.evaluacion_score == null) return '<span class="nxF2Badge gris">SIN EVALUAR</span>';
+    if (s.evaluacion_score == null) return '<span class="nxF2Badge gris">Sin evaluar</span>';
     const r = finEvRec(s.evaluacion_score);
-    return `<span class="nxF2Badge ${r.cls}">PUNTOS ${s.evaluacion_score}/100</span>`;
+    return `<span class="nxF2Badge ${r.cls}">Puntos ${s.evaluacion_score}/100</span>`;
   }
   function finExpBadge(s) {
     const e = s.exp_estado;
-    if (e === 'enviado') return '<span class="nxF2Badge ok">POR REVISAR</span>';
-    if (e === 'corregir') return '<span class="nxF2Badge bad">POR CORREGIR</span>';
-    if (e === 'sin_enviar') return '<span class="nxF2Badge warn">SIN ENVIAR</span>';
-    return '<span class="nxF2Badge gris">SIN LINK</span>';
+    if (e === 'enviado') return '<span class="nxF2Badge ok">Documentos por revisar</span>';
+    if (e === 'corregir') return '<span class="nxF2Badge bad">Documentos por corregir</span>';
+    if (e === 'sin_enviar') return '<span class="nxF2Badge warn">Faltan documentos</span>';
+    return '<span class="nxF2Badge gris">Sin enlace</span>';
   }
   const FIN_FREC_PL = { semanal: 'semanales', quincenal: 'quincenales', mensual: 'mensuales' };
   function finExpTextos(s, pl, rows) {
@@ -15149,7 +15149,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const sel = _finV2SolSel ? _finSols.find(s => String(s.id) === String(_finV2SolSel)) : null;
     if (sel) return finV2SolDetalleHTML(sel);
     const pend = _finSols.filter(s => s.estado === 'pendiente');
-    return finPestHTML('aprobacion') + (pend.length ? `<div data-pag10="fin-aprobar">${pend.map(finSolFila).join('')}</div>` : '<div class="nxF2Note">No hay solicitudes por aprobar.</div>');
+    return finPestHTML('aprobacion') + (pend.length ? `<div data-pag10="fin-aprobar">${pend.map(finSolFila).join('')}</div>` : '<div class="nxF2Note">Nada por aprobar</div>');
   }
   function finV2SolDetalleHTML(s) {
     const pl = finPlanEfectivo(s); const cli = _clientes.find(c => String(c.id) === String(s.cliente_id)) || {};
@@ -15157,7 +15157,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const cap = r2(s.precio_total - s.inicial); const rows = pl ? finV2Amortizar(cap, pl, s.primera_fecha) : []; const it = rows.reduce((x, r) => x + r.interes, 0); const cuotaMax = rows.length ? Math.max.apply(null, rows.map(r => r.cuota)) : 0;
     const ing = Number(perfil.ingreso_mensual || 0); const carga = ing > 0 ? Math.round(cuotaMax / ing * 100) : null;
     const pendiente = s.estado === 'pendiente';
-    return finV2HeaderHTML('Solicitud ' + (s.codigo || ''), (s.cliente_nombre || '') + ' · ' + finFechaCorta(s.created_at) + (s.creado_por_nombre ? ' por ' + s.creado_por_nombre : ''), _finPest === 'aprobacion' ? 'aprobacion' : 'cartera', `<span class="nxF2Badge ${pendiente ? 'warn' : s.estado === 'aprobada' ? 'ok' : 'gris'}">${String(s.estado).toUpperCase()}</span>`) + `
+    return finV2HeaderHTML('Solicitud ' + (s.codigo || ''), (s.cliente_nombre || '') + ' · ' + finFechaCorta(s.created_at) + (s.creado_por_nombre ? ' por ' + s.creado_por_nombre : ''), _finPest === 'aprobacion' ? 'aprobacion' : 'cartera', `<span class="nxF2Badge ${pendiente ? 'warn' : s.estado === 'aprobada' ? 'ok' : 'gris'}">${finMay(s.estado)}</span>`) + `
       <div class="nxF2Card"><div class="h"><div><div style="font-size:13px">${esc((s.items || []).map(i => i.nombre + (Number(i.cantidad) > 1 ? ' × ' + i.cantidad : '')).join(', '))}</div><div style="font-size:11px;color:var(--f2-steel);font-weight:600">Precio ${fmt2(s.precio_total)} · inicial ${fmt2(s.inicial)} (${esc(s.inicial_metodo)}) · ${pl ? esc(pl.porCaso ? finTerminosTxt(pl) + ' · ' + pl.tasa1 + ' % por pago' : pl.nombre) : 'plan no disponible'}</div></div><span class="nxF2Mono" style="font-size:16px;font-weight:700">${fmt2(cap)}</span></div>
         <div class="nxF2G3"><div class="nxF2K"><span>Ingreso mensual</span><span>${ing ? fmt2(ing) : '—'}</span></div><div class="nxF2K"><span>Cuota más alta</span><span>${fmt2(cuotaMax)}</span></div><div class="nxF2K"><span>La cuota pesa</span><span style="color:${carga === null ? 'inherit' : carga > 40 ? '#b91c1c' : carga > 30 ? '#b45309' : '#15803d'}">${carga === null ? '—' : carga + ' %'}</span></div></div>
         <div style="font-size:11px;color:var(--f2-steel)">${esc([perfil.lugar_trabajo, perfil.ocupacion, perfil.tiempo_laborando].filter(Boolean).join(' · ') || 'Sin perfil crediticio')}${cli.cedula ? ' · cédula ' + esc(cli.cedula) : ''}</div>
@@ -15346,7 +15346,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const pagos = (_finPagos || []).filter(p => String(p.financiamiento_id) === String(f.id)).slice().sort((a, b) => String(b.created_at || b.fecha).localeCompare(String(a.created_at || a.fecha)));
     let capPend = 0, intPend = 0, moraPend = 0; cs.forEach(c => { if (c.pagado) return; const p = finV2Pend(c); capPend += p.capital; intPend += p.interes; moraPend += p.mora; });
     const puedeFirmaLink = !!(!f.firma_cliente && cli.telefono && f.estado === 'activo');
-    const cuotaRow = c => { const p = finV2Pend(c); const at = finV2Atraso(c); const st = c.pagado ? '<span class="nxF2Badge ok">PAGADA</span>' : at > 0 ? `<span class="nxF2Badge bad">${at} d</span>` : (p.pagado.total > 0 ? '<span class="nxF2Badge warn">PARCIAL</span>' : '<span class="nxF2Badge gris">PEND.</span>'); return `<div class="nxF2Tbl nxF2Tbl6"><span>${c.numero}</span><span>${finFechaCorta(c.fecha_venc)}</span><span class="r">${fmt2(c.capital != null ? c.capital : c.monto)}</span><span class="r m">${fmt2(c.interes || 0)}</span><span class="r ${p.mora > 0 ? 'b' : 'm'}" style="${p.mora > 0 ? 'color:#b91c1c' : ''}">${c.pagado ? fmt2(finPagosCuota(c.id).mora) : fmt2(p.mora)}</span><span class="r">${st}</span></div>`; };
+    const cuotaRow = c => { const p = finV2Pend(c); const at = finV2Atraso(c); const st = c.pagado ? '<span class="nxF2Badge ok">Pagada</span>' : at > 0 ? `<span class="nxF2Badge bad">${at} d</span>` : (p.pagado.total > 0 ? '<span class="nxF2Badge warn">Parcial</span>' : '<span class="nxF2Badge gris">Pend.</span>'); return `<div class="nxF2Tbl nxF2Tbl6"><span>${c.numero}</span><span>${finFechaCorta(c.fecha_venc)}</span><span class="r">${fmt2(c.capital != null ? c.capital : c.monto)}</span><span class="r m">${fmt2(c.interes || 0)}</span><span class="r ${p.mora > 0 ? 'b' : 'm'}" style="${p.mora > 0 ? 'color:#b91c1c' : ''}">${c.pagado ? fmt2(finPagosCuota(c.id).mora) : fmt2(p.mora)}</span><span class="r">${st}</span></div>`; };
     const pagoRow = p => `<div class="nxF2Item" style="border-color:${p.tipo === 'reversa' ? '#fecaca' : '#f1f5f9'}"><div><div style="font-size:12px;font-weight:700">${p.tipo === 'reversa' ? 'Pago anulado' : 'Pago'} · cuota ${(finCuotaDe(p.cuota_id) || {}).numero || '?'} · ${esc(p.metodo || '')}${p.referencia ? ' · ' + esc(p.referencia) : ''}</div><div style="font-size:11px;color:var(--f2-steel)">${finFechaCorta(p.fecha)} · capital ${fmt2(p.monto_principal)} · interés ${fmt2(p.monto_interes || 0)} · mora ${fmt2(p.monto_mora)}${p.motivo_reversa ? ' · ' + esc(p.motivo_reversa) : ''}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="nxF2Mono" style="font-size:13px;${p.tipo === 'reversa' ? 'color:#b91c1c' : ''}">${p.tipo === 'reversa' ? '−' : ''}${fmt2(p.monto)}</span>${p.tipo !== 'reversa' ? `<button type="button" class="x" aria-label="Ver comprobante de pago" title="Comprobante" onclick="window.nxFinComprobante('${p.id}')"><i class="ti ti-receipt"></i></button>` : ''}${p.tipo === 'pago' && f.estado === 'activo' && puedeVerMin() && !pagos.some(x => x.tipo === 'reversa' && String(x.reversa_de_id) === String(p.id)) ? `<button type="button" class="x" aria-label="Anular pago" title="Anular pago" onclick="window.nxFinV2Reversar('${p.id}')"><i class="ti ti-arrow-back-up"></i></button>` : ''}</div></div>`;
     return finV2HeaderHTML((f.codigo || finRefCorta(f)), (f.cliente_nombre || '') + ' · ' + (f.descripcion || '') + (venta ? ' · factura ' + (venta.numero_factura || venta.numero) : ''), _finPest, `<span class="nxF2Badge ${est.cls}">${est.label}</span>`) + `
       <div class="nxF2Card"><div class="nxF2Lbl">Le falta por pagar (sin interés)</div><div class="nxF2Big">${fmt2(capPend)}</div>
@@ -15520,7 +15520,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     if (_caja && _caja.id) return '';
     const puedeCaja = puedeVer('caja');
     // El efectivo entra en la caja abierta DEL MISMO USUARIO (cajaQS filtra por usuario; el servidor igual).
-    return `<div class="ffAviso warn" role="alert"><i class="ti ti-lock"></i><div><b>La caja está cerrada.</b> Para cobrar en efectivo hay que abrir tu caja primero. Transferencia y tarjeta sí se pueden registrar.${puedeCaja ? '' : ' Si no tienes acceso a Caja, pídele al administrador que te lo dé o registra transferencia o tarjeta.'}</div>${puedeCaja ? `<button type="button" class="nxF2Btn" onclick="cerrarModalFin();window.nxPosTab('caja')"><i class="ti ti-lock-open"></i> Abrir caja</button>` : ''}</div>`;
+    return `<div class="ffAviso warn" role="alert"><i class="ti ti-lock"></i><div><b>Caja cerrada.</b> Solo transferencia o tarjeta.</div>${puedeCaja ? `<button type="button" class="nxF2Btn" onclick="cerrarModalFin();window.nxPosTab('caja')"><i class="ti ti-lock-open"></i> Abrir caja</button>` : ''}</div>`;
   }
   window.cerrarModalFin = function () { cerrarModal('nxFinM'); };
   // Dueño (30-sep-2026): admin, gerente y cajero cobran siempre; el vendedor (u otro rol) solo si su rol tiene
@@ -15705,7 +15705,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const pagCap = pagos.reduce((s, q) => s + sg(q) * Number(q.monto_principal || 0), 0), pagInt = pagos.reduce((s, q) => s + sg(q) * Number(q.monto_interes || 0), 0), pagMora = pagos.reduce((s, q) => s + sg(q) * Number(q.monto_mora || 0), 0);
     let pCap = 0, pInt = 0, pMora = 0, venc = 0; cs.forEach(c => { if (c.pagado) return; const pp = finV2Pend(c); pCap += pp.capital; pInt += pp.interes; pMora += pp.mora; if (finV2Atraso(c) > 0) venc += pp.total; });
     const saldo = r2(pCap + pInt + pMora); const prox = cs.find(c => !c.pagado);
-    const filasC = cs.map(c => { const pp = finV2Pend(c); const at = finV2Atraso(c); const pg = finPagosCuota(c.id); const st = c.pagado ? '<span class="chip gar">PAGADA</span>' : at > 0 ? `<span class="chip" style="background:#fdecea;color:#b42318">VENCIDA ${at} d</span>` : pg.total > 0 ? '<span class="chip">PARCIAL</span>' : '<span class="chip">PENDIENTE</span>';
+    const filasC = cs.map(c => { const pp = finV2Pend(c); const at = finV2Atraso(c); const pg = finPagosCuota(c.id); const st = c.pagado ? '<span class="chip gar">Pagada</span>' : at > 0 ? `<span class="chip" style="background:#fdecea;color:#b42318">VENCIDA ${at} d</span>` : pg.total > 0 ? '<span class="chip">PARCIAL</span>' : '<span class="chip">PENDIENTE</span>';
       return `<tr><td class="n">${c.numero}</td><td>${esc(finFechaDoc(c.fecha_venc))}</td><td class="r">${fmt2(Number(c.capital || 0) + Number(c.interes || 0))}</td><td class="r">${fmt2(pg.total)}</td><td class="r b">${c.pagado ? '—' : fmt2(pp.total)}</td><td>${st}</td></tr>`; }).join('');
     const filasP = pagos.map(q => `<tr${q.tipo === 'reversa' ? ' style="color:#b42318"' : ''}><td>${esc(finFechaDoc(q.fecha || q.created_at))}</td><td>${q.tipo === 'reversa' ? 'Pago anulado' : finRecFolio(q)}</td><td>${(finCuotaDe(q.cuota_id) || {}).numero || '?'}</td><td>${esc(q.metodo || '')}</td><td class="r">${fmt2(sg(q) * Number(q.monto_principal || 0))}</td><td class="r">${fmt2(sg(q) * Number(q.monto_interes || 0))}</td><td class="r">${fmt2(sg(q) * Number(q.monto_mora || 0))}</td><td class="r b">${fmt2(sg(q) * Number(q.monto || 0))}</td></tr>`).join('');
     const num = waNum(cli.telefono);

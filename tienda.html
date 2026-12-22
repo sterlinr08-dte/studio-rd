@@ -790,19 +790,19 @@ html.pd-abierta body{overflow:hidden}
   </div>
 </section>
 <dialog class="cu" id="cu" aria-labelledby="cu-titulo">
-  <div class="pd-cab"><h2 id="cu-titulo">Calcula tu cuota</h2><button type="button" class="pd-cerrar" data-cu-cerrar aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+  <div class="pd-cab"><h2 id="cu-titulo">Calcular mi cuota</h2><button type="button" class="pd-cerrar" data-cu-cerrar aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></div>
   <form class="cu-cuerpo" id="cu-form" novalidate>
     <div><label for="cu-art">Artículo</label><select id="cu-art"></select></div>
-    <div><label for="cu-ini">¿Cuánto das de inicial? (RD$)</label><input id="cu-ini" inputmode="numeric" autocomplete="off" placeholder="0"></div>
-    <fieldset><legend>¿En cuántas cuotas mensuales?</legend><div class="cu-plazos" id="cu-plazos"></div></fieldset>
+    <div><label for="cu-ini">Inicial RD$</label><input id="cu-ini" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+    <fieldset><legend>Cuotas mensuales</legend><div class="cu-plazos" id="cu-plazos"></div></fieldset>
     <div class="cu-res" id="cu-res" aria-live="polite"></div>
-    <div class="cu-dos"><div><label for="cu-nom">Tu nombre</label><input id="cu-nom" autocomplete="name" maxlength="80"></div>
-    <div><label for="cu-tel">Tu teléfono</label><input id="cu-tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="809-000-0000" maxlength="20"></div></div>
+    <div class="cu-dos"><div><label for="cu-nom">Nombre</label><input id="cu-nom" autocomplete="name" maxlength="80"></div>
+    <div><label for="cu-tel">Teléfono</label><input id="cu-tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="809-000-0000" maxlength="20"></div></div>
     <p class="cu-err" id="cu-err" role="alert"></p>
     <button type="submit" class="btn btn-oro cu-env" id="cu-env">Enviar solicitud</button>
-    <p class="cu-nota" style="margin:0">Usamos tus datos solo para llamarte sobre este pedido.</p>
+    <p class="cu-nota" style="margin:0">Solo para llamarte por este pedido.</p>
   </form>
-  <div class="cu-cuerpo cu-ok" id="cu-ok" tabindex="-1" hidden><h3>Recibimos tu solicitud</h3><p id="cu-ok-t"></p><a class="btn btn-linea cu-wa" id="cu-wa" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Escribir por WhatsApp</a><button type="button" class="btn btn-oro cu-env" data-cu-cerrar>Listo</button></div>
+  <div class="cu-cuerpo cu-ok" id="cu-ok" tabindex="-1" hidden><h3>Solicitud recibida</h3><p id="cu-ok-t"></p><a class="btn btn-linea cu-wa" id="cu-wa" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Escribir por WhatsApp</a><button type="button" class="btn btn-oro cu-env" data-cu-cerrar>Listo</button></div>
 </dialog>
 <noscript><p style="text-align:center;padding:20px;color:#A3A6AB">Escríbenos por WhatsApp al 829-624-7623 para ver el catálogo completo.</p></noscript>
 
@@ -1437,14 +1437,14 @@ document.getElementById('anio').textContent = new Date().getFullYear();
     const ns = plazos && plazos.length ? plazos.map(z => z.n) : [3, 6, 12]; if (!ns.includes(n)) n = ns[ns.length - 1];
     $('#cu-plazos').innerHTML = ns.map(x => '<button type="button" data-n="' + x + '" aria-pressed="' + (x === n) + '">' + x + '</button>').join('');
     const c = cuota();
-    $('#cu-res').innerHTML = txt ? '<p>' + esc(txt) + '</p>' : c ? '<span>Desde</span><b>' + fmt(c) + ' <small>al mes</small></b><p>Es un estimado con el interés incluido. La cuota y el total definitivos te los damos antes de firmar.</p>' : '<span>Cuota por consultar</span><p>Este artículo tiene un precio de financiamiento especial. Déjanos tus datos y te damos la cuota.</p>';
+    $('#cu-res').innerHTML = txt ? '<p>' + esc(txt) + '</p>' : c ? '<span>Desde</span><b>' + fmt(c) + ' <small>al mes</small></b><p>Estimado con interés. El total se confirma antes de firmar.</p>' : '<span>Cuota por consultar</span><p>Déjanos tus datos y te la damos.</p>';
   }
   async function calcular() {
     const t = ++turno, a = art(); if (!a) return; $('#cu-err').textContent = '';
     if (ini() >= a.pr) { plazos = null; $('#cu-res').classList.remove('va'); pintar(ERR.INICIAL_INVALIDO + ' Cuesta ' + fmt(a.pr) + '.'); return; }
     $('#cu-res').classList.add('va');
     try { const r = await rpc('tienda_cuotas', { p_item: a.id, p_inicial: ini() }); if (t !== turno) return; plazos = r.plazos; pintar(); }
-    catch (e) { if (t !== turno) return; plazos = null; const k = Object.keys(ERR).find(z => e.message.includes(z)); pintar(k ? ERR[k] : 'No pudimos calcular la cuota ahora. Puedes enviar tus datos y te la damos por teléfono.'); }
+    catch (e) { if (t !== turno) return; plazos = null; const k = Object.keys(ERR).find(z => e.message.includes(z)); pintar(k ? ERR[k] : 'Sin conexión. Envía tus datos y te llamamos.'); }
     $('#cu-res').classList.remove('va');
   }
   function abrir(id) {
@@ -1475,7 +1475,7 @@ document.getElementById('anio').textContent = new Date().getFullYear();
     let vis = ''; try { vis = localStorage.getItem('studio_vis') || ''; } catch (x) {}
     try {
       if (await rpc('tienda_pedir_cuotas', { p_item: a.id, p_inicial: ini(), p_cuotas: n, p_nombre: nom, p_telefono: tel, p_visitante: vis }) !== true) throw new Error('red');
-      $('#cu-ok-t').textContent = nom.split(' ')[0] + ', te llamamos al ' + tel.replace(/(...)(...)(....)/, '$1-$2-$3') + ' para hablar del ' + a.nom + '. Todavía no es una aprobación.';
+      $('#cu-ok-t').textContent = nom.split(' ')[0] + ', te llamamos al ' + tel.replace(/(...)(...)(....)/, '$1-$2-$3') + ' por el ' + a.nom + '. Falta la aprobación.';
       $('#cu-wa').href = waLink(mensaje()); $('#cu-form').hidden = true; $('#cu-ok').hidden = false; $('#cu-ok').focus();
     } catch (x) {
       const k = Object.keys(ERR).find(z => x.message.includes(z));

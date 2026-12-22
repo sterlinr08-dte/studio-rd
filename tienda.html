@@ -551,6 +551,37 @@ picture:has(>#hero-foto){display:contents}
 .pd-asoma-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:10px;border-top:1px solid var(--linea2)}
 .pd-asoma-pie b{font:800 18px var(--disp);font-variant-numeric:tabular-nums}
 .pd-asoma-pie span{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:linear-gradient(180deg,var(--oro-luz),var(--oro));color:#0A0A0A;font:700 13.5px var(--sans)}
+/* ── Calculadora de cuotas (22-dic-2026): hoja abajo en el celular, ventana al centro en computadora ── */
+.cu{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:92dvh;margin:0;padding:0;border:1px solid var(--linea2);border-bottom:0;border-radius:28px 28px 0 0;background:#0E1014;color:var(--texto);box-shadow:0 -30px 80px -20px rgba(0,0,0,.8);overflow:hidden}
+.cu[open]{display:flex;flex-direction:column;animation:cuSube .4s var(--ease)}
+.cu::backdrop{background:rgba(0,0,0,.6)}
+@keyframes cuSube{from{transform:translateY(40px);opacity:0}}
+html.cu-abierta body{overflow:hidden}
+.cu-cuerpo{overflow-y:auto;overscroll-behavior:contain;padding:16px 20px calc(20px + env(safe-area-inset-bottom));display:grid;grid-auto-rows:max-content;gap:16px}
+.cu .pd-cab{align-items:center}.cu .pd-cab h2{margin:0}
+.cu-cuerpo[hidden]{display:none}
+.cu .pd-cerrar{width:44px;height:44px;flex:none}
+.cu label,.cu legend{display:block;font:600 14px var(--sans);color:var(--suave);margin-bottom:7px;padding:0}
+.cu input,.cu select{width:100%;height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--linea2);background:#171A20;color:var(--texto);font:500 16px var(--sans);font-variant-numeric:tabular-nums}
+.cu select{appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
+.cu :is(input,select,button,a):focus-visible{outline:2px solid var(--oro-luz);outline-offset:2px}
+.cu fieldset{border:0;min-width:0}
+.cu-plazos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cu-plazos button{min-height:48px;border-radius:14px;border:1px solid var(--linea2);background:none;color:var(--texto);font:600 15px var(--sans)}
+.cu-plazos button[aria-pressed="true"]{border-color:var(--oro-luz);background:rgba(242,210,106,.12);color:var(--oro-luz)}
+.cu-res{padding:16px 0;border-block:1px solid var(--linea);min-height:112px}
+.cu-res b{display:block;font:800 34px/1.1 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cu-res b small{font:600 16px var(--sans);letter-spacing:0;color:var(--suave)}
+.cu-res span{font:600 14px var(--sans);color:var(--suave)}
+.cu-res p,.cu-nota{font:400 13px/1.45 var(--sans);color:var(--suave);margin-top:7px}
+.cu-res.va{opacity:.55}
+.cu-dos{display:grid;gap:14px}
+.cu-err{font:500 14px/1.4 var(--sans);color:#FF9E94}.cu-err:empty{display:none}
+.cu-env{width:100%;height:56px;justify-content:center;font-size:16px}.cu-env:disabled{opacity:.6}
+.cu-wa{width:100%;justify-content:center}
+.cu-ok{display:grid;gap:12px;padding:8px 0 4px}.cu-ok h3{font-size:24px}.cu-ok p{font-size:15px;color:var(--suave)}
+@media(min-width:700px){.cu{inset:0;width:460px;height:max-content;margin:auto;border-bottom:1px solid var(--linea2);border-radius:28px}.cu-dos{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.cu[open]{animation:none}}
 .pd-fondo{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility .3s}
 .pd-hoja{position:fixed;z-index:81;left:0;right:0;bottom:0;max-height:86svh;display:flex;flex-direction:column;background:#0E1014;border:1px solid var(--linea2);border-bottom:0;border-radius:28px 28px 0 0;box-shadow:0 -30px 80px -20px rgba(0,0,0,.8);transform:translateY(105%);visibility:hidden;transition:transform .5s var(--resorte),visibility .5s}
 html.pd-abierta .pd-fondo{opacity:1;visibility:visible}
@@ -703,7 +734,7 @@ html.pd-abierta body{overflow:hidden}
     <div class="wrap">
       <div class="cab aparece">
         <div><span class="eyebrow">Financiamiento</span><h2 id="h-fin">Llévatelo hoy.<br>Págalo en cuotas.</h2></div>
-        <a class="btn btn-oro js-wa" data-msg="Hola STUDIO, quiero financiar un equipo" href="https://wa.me/18296247623"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular mi cuota</a>
+        <a class="btn btn-oro js-wa" data-cuota data-msg="Hola STUDIO, quiero financiar un equipo" href="https://wa.me/18296247623"><i class="ti ti-calculator" aria-hidden="true"></i> Calcular mi cuota</a>
       </div>
       <div class="pasos aparece">
         <div class="paso"><span class="n">01</span><h3>Eliges</h3><p>El equipo que quieres, en la tienda o por WhatsApp.</p></div>
@@ -758,6 +789,21 @@ html.pd-abierta body{overflow:hidden}
     <button type="button" class="pd-seguir" data-pd-cerrar>Seguir viendo</button>
   </div>
 </section>
+<dialog class="cu" id="cu" aria-labelledby="cu-titulo">
+  <div class="pd-cab"><h2 id="cu-titulo">Calcula tu cuota</h2><button type="button" class="pd-cerrar" data-cu-cerrar aria-label="Cerrar"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+  <form class="cu-cuerpo" id="cu-form" novalidate>
+    <div><label for="cu-art">Artículo</label><select id="cu-art"></select></div>
+    <div><label for="cu-ini">¿Cuánto das de inicial? (RD$)</label><input id="cu-ini" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+    <fieldset><legend>¿En cuántas cuotas mensuales?</legend><div class="cu-plazos" id="cu-plazos"></div></fieldset>
+    <div class="cu-res" id="cu-res" aria-live="polite"></div>
+    <div class="cu-dos"><div><label for="cu-nom">Tu nombre</label><input id="cu-nom" autocomplete="name" maxlength="80"></div>
+    <div><label for="cu-tel">Tu teléfono</label><input id="cu-tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="809-000-0000" maxlength="20"></div></div>
+    <p class="cu-err" id="cu-err" role="alert"></p>
+    <button type="submit" class="btn btn-oro cu-env" id="cu-env">Enviar solicitud</button>
+    <p class="cu-nota" style="margin:0">Usamos tus datos solo para llamarte sobre este pedido.</p>
+  </form>
+  <div class="cu-cuerpo cu-ok" id="cu-ok" tabindex="-1" hidden><h3>Recibimos tu solicitud</h3><p id="cu-ok-t"></p><a class="btn btn-linea cu-wa" id="cu-wa" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> Escribir por WhatsApp</a><button type="button" class="btn btn-oro cu-env" data-cu-cerrar>Listo</button></div>
+</dialog>
 <noscript><p style="text-align:center;padding:20px;color:#A3A6AB">Escríbenos por WhatsApp al 829-624-7623 para ver el catálogo completo.</p></noscript>
 
 <script>
@@ -1373,6 +1419,70 @@ document.getElementById('anio').textContent = new Date().getFullYear();
       portada();
       resumen();
     }).catch(() => {});
+})();
+
+// ════ Calculadora de cuotas (22-dic-2026). La cuota la calcula la base con la misma fórmula de Financiamiento (migración 58):
+// la página nunca recibe el interés. El pedido entra a Prospectos de STUDIO y una persona llama; aquí no se aprueba nada.
+// Sin conexión, sin precio o en un navegador viejo queda el enlace de WhatsApp de siempre.
+(function () {
+  const $ = q => document.querySelector(q), dlg = $('#cu'); if (!dlg || !dlg.showModal || !MOSTRAR_PRECIOS) return;
+  const rpc = (fn, d) => fetch(LISTA_URL.replace('tienda_catalogo_publico', fn), { method: 'POST', headers: { apikey: LISTA_KEY, Authorization: 'Bearer ' + LISTA_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).then(async r => { const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.message) || 'red'); return j; });
+  const ERR = { NOMBRE_INVALIDO: 'Escribe tu nombre completo.', TELEFONO_INVALIDO: 'Escribe tu teléfono con los 10 dígitos.', INICIAL_INVALIDO: 'El inicial tiene que ser menor que el precio.', ARTICULO_NO_DISPONIBLE: 'Ese artículo ya no está disponible. Elige otro.', DEMASIADOS_PEDIDOS: 'Ya recibimos varios pedidos tuyos hoy. Escríbenos por WhatsApp.' };
+  let arts = [], plazos = null, n = 12, turno = 0, reloj = 0, enviando = false;
+  const listar = () => { arts = []; Object.values(CATALOGO).flat().forEach(p => (p.variantes || [null]).forEach((v, k) => { const x = vista(p, v), pr = precioDe(p, v); if (pr && x.est !== 'agotado' && x.est !== 'camino') arts.push({ id: v ? p.lista[k] : p.lista, nom: p.nombre + (v ? ' ' + v[0] : ''), pr: pr }); })); };
+  const art = () => arts.find(a => a.id === +$('#cu-art').value), ini = () => +$('#cu-ini').value.replace(/\D/g, '') || 0;
+  const cuota = () => { const z = plazos && plazos.find(x => x.n === n); return z ? z.cuota : null; };
+  const mensaje = () => 'Hola STUDIO, quiero financiar el ' + art().nom + ' (' + fmt(art().pr) + '). Inicial: ' + fmt(ini()) + ', en ' + n + ' cuotas.';
+  function pintar(txt) {
+    const ns = plazos && plazos.length ? plazos.map(z => z.n) : [3, 6, 12]; if (!ns.includes(n)) n = ns[ns.length - 1];
+    $('#cu-plazos').innerHTML = ns.map(x => '<button type="button" data-n="' + x + '" aria-pressed="' + (x === n) + '">' + x + '</button>').join('');
+    const c = cuota();
+    $('#cu-res').innerHTML = txt ? '<p>' + esc(txt) + '</p>' : c ? '<span>Desde</span><b>' + fmt(c) + ' <small>al mes</small></b><p>Es un estimado con el interés incluido. La cuota y el total definitivos te los damos antes de firmar.</p>' : '<span>Cuota por consultar</span><p>Este artículo tiene un precio de financiamiento especial. Déjanos tus datos y te damos la cuota.</p>';
+  }
+  async function calcular() {
+    const t = ++turno, a = art(); if (!a) return; $('#cu-err').textContent = '';
+    if (ini() >= a.pr) { plazos = null; $('#cu-res').classList.remove('va'); pintar(ERR.INICIAL_INVALIDO + ' Cuesta ' + fmt(a.pr) + '.'); return; }
+    $('#cu-res').classList.add('va');
+    try { const r = await rpc('tienda_cuotas', { p_item: a.id, p_inicial: ini() }); if (t !== turno) return; plazos = r.plazos; pintar(); }
+    catch (e) { if (t !== turno) return; plazos = null; const k = Object.keys(ERR).find(z => e.message.includes(z)); pintar(k ? ERR[k] : 'No pudimos calcular la cuota ahora. Puedes enviar tus datos y te la damos por teléfono.'); }
+    $('#cu-res').classList.remove('va');
+  }
+  function abrir(id) {
+    listar(); if (!arts.length) return false;
+    $('#cu-art').innerHTML = arts.map(a => '<option value="' + a.id + '"' + (a.id === id ? ' selected' : '') + '>' + esc(a.nom) + ' · ' + fmt(a.pr) + '</option>').join('');
+    plazos = null; $('#cu-form').hidden = false; $('#cu-ok').hidden = true; $('#cu-err').textContent = ''; pintar('Calculando tu cuota…');
+    dlg.showModal(); document.documentElement.classList.add('cu-abierta'); dlg.querySelector('.cu-cuerpo').scrollTop = 0; calcular(); return true;
+  }
+  document.addEventListener('click', e => {
+    const f = e.target.closest('.financiar,[data-cuota]'); if (!f) return;
+    const sec = f.closest('.vt'), t = sec && TODOS.find(z => z.id === sec.id), k = sec ? +sec.dataset.k : -1, id = t ? (t.p.variantes ? t.p.lista[k] : t.p.lista) : null;
+    if (t) { listar(); if (!arts.some(a => a.id === id)) return; }
+    if (abrir(id)) e.preventDefault();
+  });
+  dlg.addEventListener('close', () => { document.documentElement.classList.remove('cu-abierta'); turno++; });
+  dlg.addEventListener('click', e => {
+    if (e.target === dlg || e.target.closest('[data-cu-cerrar]')) { dlg.close(); return; }
+    const b = e.target.closest('[data-n]'); if (b) { n = +b.dataset.n; if (plazos) pintar(); else b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+  });
+  $('#cu-art').addEventListener('change', calcular);
+  $('#cu-ini').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 7); e.target.value = v ? Number(v).toLocaleString('en-US') : ''; clearTimeout(reloj); turno++; reloj = setTimeout(calcular, 300); });
+  $('#cu-form').addEventListener('submit', async e => {
+    e.preventDefault(); if (enviando) return;
+    const a = art(), nom = $('#cu-nom').value.trim(), tel = $('#cu-tel').value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    const falta = ini() >= a.pr ? ['INICIAL_INVALIDO', '#cu-ini'] : nom.length < 3 ? ['NOMBRE_INVALIDO', '#cu-nom'] : !/^[2-9]\d{9}$/.test(tel) ? ['TELEFONO_INVALIDO', '#cu-tel'] : null;
+    if (falta) { $('#cu-err').textContent = ERR[falta[0]]; $(falta[1]).focus(); return; }
+    enviando = true; $('#cu-env').disabled = true; $('#cu-env').textContent = 'Enviando…'; $('#cu-err').textContent = '';
+    let vis = ''; try { vis = localStorage.getItem('studio_vis') || ''; } catch (x) {}
+    try {
+      if (await rpc('tienda_pedir_cuotas', { p_item: a.id, p_inicial: ini(), p_cuotas: n, p_nombre: nom, p_telefono: tel, p_visitante: vis }) !== true) throw new Error('red');
+      $('#cu-ok-t').textContent = nom.split(' ')[0] + ', te llamamos al ' + tel.replace(/(...)(...)(....)/, '$1-$2-$3') + ' para hablar del ' + a.nom + '. Todavía no es una aprobación.';
+      $('#cu-wa').href = waLink(mensaje()); $('#cu-form').hidden = true; $('#cu-ok').hidden = false; $('#cu-ok').focus();
+    } catch (x) {
+      const k = Object.keys(ERR).find(z => x.message.includes(z));
+      $('#cu-err').innerHTML = esc(k ? ERR[k] : 'No se pudo enviar.') + (k && k !== 'DEMASIADOS_PEDIDOS' ? '' : ' <a href="' + waLink(mensaje()) + '" target="_blank" rel="noopener" style="display:inline-block;padding:12px 0;color:var(--oro-luz)">Enviarla por WhatsApp</a>');
+    }
+    enviando = false; $('#cu-env').disabled = false; $('#cu-env').textContent = 'Enviar solicitud';
+  });
 })();
 </script>
 <script src="web-visitas.js" defer></script>

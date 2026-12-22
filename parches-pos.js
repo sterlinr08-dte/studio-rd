@@ -13312,6 +13312,8 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
       g('pos_fin_referencias', 'select=*&order=created_at.asc&limit=6000'),
       g('pos_cuentas_bancarias', 'select=*&activa=eq.true&order=predeterminada.desc,alias.asc')
     ]);
+    _finWeb = crmPermisos().crm ? await g('pos_crm', 'select=id,nombre,telefono,etapa,web,created_at,asignado_nombre&web=not.is.null&etapa=in.(nuevo,contactado,cotizado)&order=created_at.desc&limit=300') : null;
+    if (_finWeb) _finWeb = _finWeb.filter(x => x.web && !x.web.solicitud);
     _finPlanes = pl || []; _finSols = so || []; _finPerfiles = pf || []; _finRefs = rf || []; _finCtas = ct || [];
     // ¿Ya está aplicada la migración 35 (condiciones por solicitud)? Si la columna no existe, PostgREST responde
     // 400 y el asistente sigue con la elección de plan de antes. Nada se escribe para averiguarlo.
@@ -13320,6 +13322,8 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
   // Condiciones de cada solicitud (decisión del dueño, 29-sep-2026): número de pagos, frecuencia, inicial e interés
   // se eligen por caso; el plan activo solo pone los valores de la tienda (interés, recargo y método).
   let _finTerminos = null;
+  // Pedidos de cuotas de la página web (22-dic-2026, migración 58): prospectos del CRM con el dato «web». null = sin permiso de CRM.
+  let _finWeb = null;
   function finTerminosOn() { return _finTerminos === true; }
   // «Poner el monto a mano» (un concepto libre sin producto): también requiere la migración 35 (columna
   // monto_manual y la venta por concepto libre en la aprobación). Sin ella, la casilla no se muestra.
@@ -13522,7 +13526,7 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
 .ffCobTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.ffCobTop b{display:block;font-size:15px}.ffCobTop small{display:block;font-size:12px;color:var(--f2-steel)}
 .ffCobMonto{text-align:right}.ffCobMonto b{font:700 17px var(--f2-mono)}.ffCobMonto span{display:block;font-size:12px;font-weight:700}
 .ffCobMonto span.bad{color:#b91c1c}.ffCobMonto span.warn{color:#b45309}.ffCobMonto span.ok{color:#15803d}
-.ffCobAcc{display:flex;gap:8px}.ffCobAcc .nxF2Btn{flex:1;min-height:46px}
+.ffWebB{width:100%;margin-bottom:10px}.ffWebAcc{flex-wrap:wrap}.ffWebC :is(.ffCobTop small,.ffCobMonto span){font-size:13px}.ffWebAcc .nxF2Btn.p{flex:1 0 100%}.ffCobAcc{display:flex;gap:8px}.ffCobAcc .nxF2Btn{flex:1;min-height:46px}
 html.nx-studio #v-pos .ffCobAcc .nxF2Btn{min-height:46px;height:auto}html.nx-studio #v-pos .nxF2Chip.ffCobChip{min-height:44px;font-size:13px;padding-inline:14px}.ffCobRes{margin-bottom:10px}
 .ffCobCli{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;font-size:13px}.ffCobCli b{font-size:15px}.ffCobCli span{color:var(--f2-steel)}.ffCobCli .rojo{color:#b91c1c;font-weight:700}
 .ffBuscar input{height:52px!important;font-size:16px!important}
@@ -13605,6 +13609,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
         ${big('', 'ti-calculator', 'Consultar / Cotizar', 'Calcula la cuota sin guardar nada', 'cotizar')}
         ${big('', 'ti-cash', 'Cobrar cuotas', hoy.length ? 'Para hoy: ' + hoy.length + (hoy.length === 1 ? ' cliente · ' : ' clientes · ') + fmt2(hoyMonto) : 'Nadie tiene cuotas para hoy', 'cobrar', hoy.length || '')}
       </div>`;
+    if (_finWeb && _finWeb.length) html += `<button type="button" class="nxF2Btn ffWebB" onclick="window.nxFinV2Go('web')"><i class="ti ti-world"></i> Pedidos de la web <span class="nxF2Badge warn">${_finWeb.length}</span></button>`;
     if (admin) {
       html += `<div class="ffAdm">
         <button type="button" onclick="window.nxFinV2Go('aprobacion')"><i class="ti ti-checklist"></i> Por aprobar <span class="nxF2Badge ${pend ? 'warn' : 'gris'}">${pend}</span></button>
@@ -13618,6 +13623,38 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     }
     return html;
   }
+  // ── Pedidos de la web: el cliente pidió cuotas en studiord.net. Aquí se le llama, se pasa a solicitud normal o se descarta.
+  function finWebHTML() {
+    const l = _finWeb || [];
+    return finV2HeaderHTML('Pedidos de la web', 'Clientes que pidieron cuotas en la página', 'cartera') + (l.length ? l.map(o => {
+      const w = o.web || {}, num = waNum(o.telefono);
+      return `<div class="ffCob ffWebC"><div class="ffCobTop"><div style="min-width:0"><b>${esc(o.nombre)}</b><small>${esc(o.telefono || '')} · ${esc(finFechaCorta(new Date(new Date(o.created_at).getTime() - 4 * 3600000).toISOString()))}${o.asignado_nombre ? ' · ' + esc(o.asignado_nombre) : ''}</small><small>${esc(w.articulo || '')} · ${fmt2(w.precio)}</small><small>Inicial ${fmt2(w.inicial)} · ${Number(w.cuotas)} cuotas</small></div><div class="ffCobMonto">${w.cuota ? `<b>${fmt2(w.cuota)}</b><span>vio al mes</span>` : '<span>Cuota por consultar</span>'}</div></div>
+        <div class="ffCobAcc ffWebAcc"><button type="button" class="nxF2Btn p" onclick="window.nxFinWebSolicitud('${esc(o.id)}')"><i class="ti ti-file-plus"></i> Pasar a solicitud</button>${num ? `<button type="button" class="nxF2Btn" onclick="window.nxFinWebWA('${esc(o.id)}')"><i class="ti ti-brand-whatsapp" style="color:#16a34a"></i> WhatsApp</button>` : ''}<button type="button" class="nxF2Btn" onclick="window.nxFinWebDescartar('${esc(o.id)}')">Descartar</button></div></div>`;
+    }).join('') : '<div class="nxF2Note">No hay pedidos de la web por atender.</div>');
+  }
+  const finWebDe = id => (_finWeb || []).find(x => String(x.id) === String(id));
+  // Solo abre WhatsApp con el saludo escrito; quien atiende decide si lo envía.
+  window.nxFinWebWA = function (id) {
+    const o = finWebDe(id); if (!o) return;
+    window.open('https://wa.me/' + waNum(o.telefono) + '?text=' + encodeURIComponent('Hola ' + o.nombre.split(' ')[0] + ', le escribimos de ' + empNom() + ' por su solicitud de cuotas del ' + (o.web.articulo || 'artículo') + '.'), '_blank', 'noopener,noreferrer');
+    if (o.etapa === 'nuevo') getAPI().patch('pos_crm', 'id=eq.' + o.id, { etapa: 'contactado' }).then(() => { o.etapa = 'contactado'; }).catch(() => {});
+  };
+  window.nxFinWebDescartar = async function (id) {
+    const o = finWebDe(id); if (!o || !(await finDialogo({ titulo: 'Descartar el pedido', icono: 'ti-x', texto: 'El pedido de <b>' + esc(o.nombre) + '</b> sale de esta lista y queda como perdido en Prospectos.', ok: 'Sí, descartar', cancelar: 'Volver' }))) return;
+    try { await getAPI().patch('pos_crm', 'id=eq.' + o.id, { etapa: 'perdido', motivo_perdida: 'Pedido de la web descartado' }); _finWeb = _finWeb.filter(x => x !== o); finV2Repintar(); toast('ok', 'Pedido descartado', o.nombre); }
+    catch (e) { toast('err', 'No se pudo descartar', finErrTxt(e)); }
+  };
+  // Abre la solicitud de siempre con lo que pidió. El artículo se elige del inventario en el paso 2 (los de la web todavía
+  // no están enlazados) y el interés queda en el de la tienda: quien aprueba lo cambia si el caso lo pide.
+  window.nxFinWebSolicitud = function (id) {
+    const o = finWebDe(id); if (!o) return; const w = o.web, b = finCotBase(), t = finTerminosOn(), tel = String(o.telefono || '').replace(/\D/g, '').slice(-10);
+    const cli = tel.length === 10 ? _clientes.find(c => String(c.telefono || '').replace(/\D/g, '').slice(-10) === tel) : null;
+    _finSolForm = { paso: 1, cliente_id: cli ? cli.id : null, cliQ: '', nuevo: cli ? null : { nombre: o.nombre, cedula: '', telefono: o.telefono || '', direccion: '' }, items: [], inicial: Number(w.inicial || 0), iniModo: 'monto', iniPct: null, inicial_metodo: null,
+      plan_id: b ? b.id : null, primera_fecha: finWizFechaSugerida(b || { frecuencia: 'mensual' }), fechaManual: false, perfil: {}, refs: [], notas: 'Pedido de la web: ' + (w.articulo || '') + ' a ' + fmt2(w.precio) + ', inicial ' + fmt2(w.inicial) + ', ' + Number(w.cuotas) + ' cuotas' + (w.cuota ? ', vio ' + fmt2(w.cuota) + ' al mes' : ''),
+      frecuencia: t ? 'mensual' : null, num_cuotas: t ? Number(w.cuotas) : null, tasa: null, webId: o.id };
+    window.nxFinV2Go('solicitud');
+    toast('info', 'Pidió: ' + (w.articulo || ''), 'Elige el artículo en el paso 2');
+  };
   window.nxFinGuia = function () { window.open(location.origin + '/guia-financiamiento.html', '_blank', 'noopener'); };
   // ── Cobrar cuota: buscar → tocar el cliente → método → Registrar (la ventana de cobro de siempre) ──
   let _ffCobQ = '';
@@ -13877,6 +13914,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     else if (_finV2Vista === 'enviada') body = finWizEnviadaHTML();
     else if (_finV2Vista === 'cobrar') body = finCobrarHTML();
     else if (_finV2Vista === 'cotizar') body = finCotHTML();
+    else if (_finV2Vista === 'web') body = finWebHTML();
     else if (_finV2Vista === 'aprobacion') body = finV2AprobacionHTML();
     else if (_finV2Vista === 'detalle') body = finV2DetalleHTML();
     else if (_finV2Vista === 'reportes') body = finV2ReportesHTML();
@@ -14735,6 +14773,9 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
       if (finTerminosOn()) { cuerpo.frecuencia = s.frecuencia; cuerpo.num_cuotas = Number(s.num_cuotas); const base = _finPlanes.find(b => String(b.id) === String(pl.id)); if (puedeVerMin() && s.tasa != null && base && Number(s.tasa) !== Number(base.tasa1)) cuerpo.tasa = Number(s.tasa); }
       const r = await getAPI().post('pos_fin_solicitudes', cuerpo);
       const sol = r && r[0];
+      // Venía de la web: el prospecto queda atendido. Si falla, la solicitud ya está guardada y el pedido sigue en la lista.
+      const web = s.webId && sol && sol.id ? finWebDe(s.webId) : null;
+      if (web) try { await getAPI().patch('pos_crm', 'id=eq.' + web.id, { etapa: 'cotizado', cliente_id: s.cliente_id, web: Object.assign({}, web.web, { solicitud: sol.id }) }); } catch (e) { try { console.warn('[Financiamiento] pedido web', e); } catch (x) {} }
       try { window.logAudit && window.logAudit('POS_FIN_SOLICITUD', (sol && sol.codigo || '') + ' · ' + fmt2(total) + ' · inicial ' + fmt2(ini) + ' · ' + pl.nombre, 'Financiamiento'); } catch (e) {}
       // Evaluación automática (misma fórmula de siempre). Si falla, la solicitud ya quedó enviada.
       if (sol && sol.id) {

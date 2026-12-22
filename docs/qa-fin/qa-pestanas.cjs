@@ -31,7 +31,7 @@ function datos(rol) {
       await p.evaluate(() => window.nxFinV2Go('aprobacion', 's1')); await p.waitForTimeout(200); await volver(); ok(/^Solicitudes\*/.test(await pest()), T('vuelve a Solicitudes'));
       for (const v of ['aprobacion', 'reportes', 'planes']) { await p.evaluate(v => window.nxFinV2Go(v), v); await p.waitForTimeout(150); ok(await pest() === 'Solicitudes* | Cobrar', T('no entra a ' + v)); }
     }
-    ok(!errs.length, T('sin errores ' + errs.join())); ok(!llamadas.some(x => /POST|PATCH|DELETE/.test(x[0]) && /pos_fin|pos_crm/.test(x[1])), T('navegar no escribe nada')); await p.close();
+    const may = await p.evaluate(() => [...document.querySelectorAll('.ffPest *,.nxF2Badge,.ffSec,.nxF2Lbl,.ffBig *,.ffTit')].filter(e => e.offsetParent && (getComputedStyle(e).textTransform === 'uppercase' || /^[A-ZÁÉÍÓÚÑ ]{5,}$/.test(e.textContent.trim()))).map(e => e.textContent.trim())); ok(!may.length, T('sin MAYÚSCULAS ' + may.join())); ok(!errs.length, T('sin errores ' + errs.join())); ok(!llamadas.some(x => /POST|PATCH|DELETE/.test(x[0]) && /pos_fin|pos_crm/.test(x[1])), T('navegar no escribe nada')); await p.close();
   })));
   await b.close(); console.log('\nFallos: ' + fallos()); process.exit(fallos() ? 1 : 0);
 })();

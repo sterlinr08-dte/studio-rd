@@ -31,9 +31,9 @@
   }
   // Pone cada error en su artículo para no perder lo demás.
   function error(x) {
-    if (!x.mayor) return 'Escribe el precio al por mayor';
-    if (x.web != null && x.web <= 0) return 'El precio web debe ser mayor que cero';
-    if (x.web != null && x.web < x.mayor) return 'El precio web es más bajo que el precio al por mayor';
+    if (!x.mayor) return 'Falta el precio mayorista';
+    if (x.web != null && x.web <= 0) return 'Precio web inválido';
+    if (x.web != null && x.web < x.mayor) return 'Precio web más bajo que el mayorista';
     return '';
   }
   function visibles() {
@@ -48,19 +48,19 @@
       + '<span class="nxLwNom"><b>' + esc(x.nombre) + '</b><small data-ve>' + esc('Web: ' + seVe(x)) + '</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></button>'
       + '<div class="nxLwEd" id="' + id + '">'
       + '<label class="nxLwC">Precio web<input type="text" inputmode="decimal" autocomplete="off" data-nx-money="entero" data-lw="web" value="' + num(x.web) + '" placeholder="Sin precio"></label>'
-      + '<label class="nxLwC">Precio al por mayor<input type="text" inputmode="decimal" autocomplete="off" data-nx-money="entero" data-lw="mayor" value="' + num(x.mayor) + '"></label>'
+      + '<label class="nxLwC">Precio mayorista<input type="text" inputmode="decimal" autocomplete="off" data-nx-money="entero" data-lw="mayor" value="' + num(x.mayor) + '"></label>'
       + '<label class="nxLwC">Etiqueta<select data-lw="estado">' + ETIQ.map(z => '<option value="' + z[0] + '"' + ((x.estado || '') === z[0] ? ' selected' : '') + '>' + z[1] + '</option>').join('') + '</select></label>'
-      + '<div class="nxLwCs">' + casilla(x, 'disp_web', 'Disponible en la web') + casilla(x, 'disp_mayor', 'Disponible al por mayor') + '</div>'
+      + '<div class="nxLwCs">' + casilla(x, 'disp_web', 'En la web') + casilla(x, 'disp_mayor', 'Al por mayor') + '</div>'
       + '<p class="nxLwErr" role="alert">' + esc(e) + '</p></div></div>';
   }
   function listaHTML() {
-    const v = visibles(); if (!v.length) return '<p class="nxLwNada">Ningún artículo con ese filtro.</p>';
+    const v = visibles(); if (!v.length) return '<p class="nxLwNada">Sin resultados</p>';
     let g = null; return v.map(o => (o.grupo !== g ? '<div class="nxLwG" role="heading" aria-level="2">' + esc(g = o.grupo) + '</div>' : '') + fila(o)).join('');
   }
   function barraHTML() {
     const n = cambios.size;
     // El error va en la barra: el aviso flotante tapaba «Guardar» en el teléfono.
-    return '<span role="status">' + (falla ? esc(falla) : n + (n === 1 ? ' artículo cambiado' : ' artículos cambiados')) + '</span><button type="button" class="nxLwDes" data-lw-des' + (guardando ? ' disabled' : '') + '>Descartar</button>'
+    return '<span role="status">' + (falla ? esc(falla) : n + (n === 1 ? ' cambio' : ' cambios')) + '</span><button type="button" class="nxLwDes" data-lw-des' + (guardando ? ' disabled' : '') + '>Descartar</button>'
       + '<button type="button" class="nxLwGuardar" data-lw-guardar' + (guardando ? ' disabled' : '') + '>' + (guardando ? 'Guardando…' : 'Guardar') + '</button>';
   }
   function cuerpo() {
@@ -72,7 +72,7 @@
   }
   function render() {
     css();
-    return '<div class="nxLw"><p class="nxLwSub">Lo que guardes aquí sale en la <a href="tienda.html" target="_blank" rel="noopener">página web</a> y en el catálogo al por mayor.</p><div class="nxLwBody">' + cuerpo() + '</div></div>';
+    return '<div class="nxLw"><p class="nxLwSub"><a href="tienda.html" target="_blank" rel="noopener">Ver la página web</a></p><div class="nxLwBody">' + cuerpo() + '</div></div>';
   }
   const caja = () => document.querySelector('#v-pos .nxLw');
   function pintar() { const c = caja(); if (c) c.querySelector('.nxLwBody').innerHTML = cuerpo(); }

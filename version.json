@@ -1,7 +1,14 @@
 {
-  "version": "60.05",
+  "version": "60.06",
   "url": "https://studiord.net/index.html",
   "cambios": [
+    {
+      "version": "60.06",
+      "fecha": "2026-12-22",
+      "notas": [
+        "Textos más cortos y sin mayúsculas en Financiamiento, Lista web y la calculadora de cuotas."
+      ]
+    },
     {
       "version": "60.05",
       "fecha": "2026-12-22",

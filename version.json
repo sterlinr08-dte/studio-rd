@@ -1,7 +1,14 @@
 {
-  "version": "60.07",
+  "version": "60.08",
   "url": "https://studiord.net/index.html",
   "cambios": [
+    {
+      "version": "60.08",
+      "fecha": "2026-12-22",
+      "notas": [
+        "Financiamiento: «Por entregar». El administrador, el gerente o el cajero marcan la entrega del artículo, y queda guardado quién y cuándo. Sin la firma del cliente no se puede."
+      ]
+    },
     {
       "version": "60.07",
       "fecha": "2026-12-22",

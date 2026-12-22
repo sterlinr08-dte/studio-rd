@@ -13620,15 +13620,48 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const admin = puedeVerMin(), yo = finYo();
     const l = _finSols.filter(s => admin || s.creado_por_nombre === yo);
     const big = (cls, ic, t, sub, go, bdg) => `<button type="button" class="ffBig ${cls}" onclick="window.nxFinV2Go('${go}')"><span class="ic"><i class="ti ${ic}"></i></span><span class="txt"><b>${t}</b><small>${sub}</small></span>${bdg ? `<span class="bdg">${bdg}</span>` : ''}</button>`;
+    const ent = finPuedeEntregar() ? _fins.filter(finSinEntregar).length : 0, nBig = 2 + (_finWeb ? 1 : 0) + (ent ? 1 : 0);
     return finPestHTML('cartera') + `
-      <div class="ffBig3${_finWeb ? '' : ' dos'}">
+      <div class="ffBig3${nBig === 2 ? ' dos' : nBig === 4 ? ' ffBig4' : ''}">
         ${big('p', 'ti-file-plus', 'Nueva solicitud', '5 pasos', 'solicitud')}
         ${big('', 'ti-calculator', 'Cotizar', 'Sin guardar', 'cotizar')}
         ${_finWeb ? big('', 'ti-world', 'Pedidos de la web', _finWeb.length ? 'Por llamar' : 'Ninguno', 'web', _finWeb.length || '') : ''}
+        ${ent ? big('', 'ti-package-export', 'Por entregar', _fins.filter(f => finSinEntregar(f) && f.firma_cliente).length + ' con firma', 'entregar', ent) : ''}
       </div>
       <div class="ffTit">${admin ? 'Todas' : 'Mías'} · ${l.length}</div>
       <div data-pag10="fin-solicitudes">${l.length ? l.map(finSolFila).join('') : '<div class="nxF2Note">Sin solicitudes</div>'}</div>`;
   }
+  // ── Entrega (22-dic-2026, migración 59; dueño: «b», administrador, gerente y cajero). Solo deja constancia: la factura y el
+  // inventario se mueven al aprobar. Sin la migración, las filas no traen «entregado_en» y nada de esto se muestra.
+  function finPuedeEntregar() { return ['admin', 'gerente', 'cajero'].indexOf(rolEfectivo()) >= 0; }
+  function finSinEntregar(f) { return !!f && 'entregado_en' in f && !f.entregado_en && !f.refinanciado_desde_id && (f.estado === 'activo' || f.estado === 'saldado'); }
+  // Artículos e IMEI tal como se aprobaron.
+  function finArticulos(f) { const s = _finSols.find(x => String(x.id) === String(f.solicitud_id)); return s && s.items && s.items.length ? s.items.map(i => ({ nom: i.nombre + (Number(i.cantidad) > 1 ? ' × ' + Number(i.cantidad) : ''), serial: i.serial || '' })) : [{ nom: f.descripcion || 'Artículo', serial: '' }]; }
+  function finHoraRD(ts) { try { return new Date(ts).toLocaleString('es-DO', { timeZone: 'America/Santo_Domingo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return finFechaCorta(ts); } }
+  function finEntregaBoton(f) { return f.firma_cliente ? `<button type="button" class="nxF2Btn p" onclick="window.nxFinEntregar('${f.id}')"><i class="ti ti-package-export"></i> Entregar</button>` : '<button type="button" class="nxF2Btn" disabled><i class="ti ti-signature"></i> Falta la firma</button>'; }
+  function finEntregasHTML() {
+    const l = finPuedeEntregar() ? _fins.filter(finSinEntregar) : [];
+    return finV2HeaderHTML('Por entregar', '', 'cartera') + (l.length ? '<div data-pag10="fin-entregar">' + l.map(f => { const cli = _clientes.find(c => String(c.id) === String(f.cliente_id)) || {};
+      return `<div class="ffCob ffWebC"><div class="ffCobTop"><div style="min-width:0"><b>${esc(f.cliente_nombre || cli.nombre || '')}</b><small>${esc([cli.cedula, cli.telefono].filter(Boolean).join(' · '))}</small>${finArticulos(f).map(a => `<small>${esc(a.nom)}${a.serial ? ' · IMEI ' + esc(a.serial) : ''}</small>`).join('')}</div><div class="ffCobMonto"><span>${esc(f.codigo || '')}</span></div></div><div class="ffCobAcc">${finEntregaBoton(f)}</div></div>`; }).join('') + '</div>' : '<div class="nxF2Note">Nada por entregar</div>');
+  }
+  function finEntregaCard(f) {
+    if (!f || !('entregado_en' in f) || f.refinanciado_desde_id || (!f.entregado_en && !finSinEntregar(f))) return '';
+    return `<div class="nxF2Card"><div class="h">Entrega <span class="nxF2Badge ${f.entregado_en ? 'ok' : 'warn'}">${f.entregado_en ? 'Entregado' : 'Por entregar'}</span></div>${f.entregado_en ? `<div class="nxF2Line"><span>${esc(f.entregado_por_nombre || '')}</span><b>${esc(finHoraRD(f.entregado_en))}</b></div>` : finPuedeEntregar() ? finEntregaBoton(f) : ''}</div>`;
+  }
+  let _finEntregando = false;
+  window.nxFinEntregar = async function (id) {
+    const f = finFinDe(id); if (_finEntregando || !finSinEntregar(f)) return;
+    _finEntregando = true;
+    try {
+      if (!(await finDialogo({ titulo: 'Entregar artículo', icono: 'ti-package-export', texto: '<b>' + esc(f.cliente_nombre || '') + '</b><br>' + finArticulos(f).map(a => esc(a.nom) + (a.serial ? '<br>IMEI <b>' + esc(a.serial) + '</b>' : '')).join('<br>'), ok: 'Entregar', cancelar: 'Volver' }))) return;
+      const r = await finRpc('pos_fin_entregar', { p_financiamiento_id: f.id });
+      if (!r || !r.entregado_en) throw new Error('sin respuesta');
+      f.entregado_en = r.entregado_en; f.entregado_por_nombre = r.entregado_por_nombre;
+      if (r.repetida) toast('info', 'Ya entregado', r.entregado_por_nombre || ''); else { toast('ok', 'Entregado', f.cliente_nombre || ''); try { window.logAudit && window.logAudit('POS_FIN_ENTREGA', (f.codigo || '') + ' · ' + (f.cliente_nombre || ''), 'Financiamiento'); } catch (e) {} }
+      finV2Repintar();
+    } catch (e) { toast('err', 'No se entregó', finErrTxt(e)); }
+    finally { _finEntregando = false; }
+  };
   // ── Pedidos de la web: el cliente pidió cuotas en studiord.net. Aquí se le llama, se pasa a solicitud normal o se descarta.
   function finWebHTML() {
     const l = _finWeb || [];
@@ -13921,6 +13954,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     else if (_finV2Vista === 'cobrar') body = finCobrarHTML();
     else if (_finV2Vista === 'cotizar') body = finCotHTML();
     else if (_finV2Vista === 'web') body = finWebHTML();
+    else if (_finV2Vista === 'entregar') body = finEntregasHTML();
     else if (_finV2Vista === 'aprobacion') body = finV2AprobacionHTML();
     else if (_finV2Vista === 'detalle') body = finV2DetalleHTML();
     else if (_finV2Vista === 'reportes') body = finV2ReportesHTML();
@@ -15303,7 +15337,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
   function finErrTxt(e) {
     const m = String(e && e.message || e || '');
     try { console.error('[Financiamiento]', m, e); } catch (x) {}
-    const map = { FIN_CUOTA_SOLO_POR_SISTEMA: 'Las cuotas solo cambian al cobrar, reversar o perdonar recargo desde Financiamiento.', FIN_FINANCIAMIENTO_SOLO_POR_SISTEMA: 'Este financiamiento solo cambia al cobrar, refinanciar o castigar desde Financiamiento.', FIN_PAGO_SOLO_POR_SISTEMA: 'Los pagos de cuota se registran desde Financiamiento → Cobrar cuota.', FIN_SOLICITUD_CONGELADA: 'El cliente ya envió su expediente: solo un administrador o gerente puede cambiar las condiciones.', FIN_EXPEDIENTE_SOLO_CLIENTE: 'El expediente lo envía el cliente desde su enlace. Para cambiarlo, pida una corrección.', FIN_IMEI_FALTANTE: 'Falta el IMEI de un equipo. Elige un IMEI por cada unidad.', FIN_IMEI_NO_DISPONIBLE: 'Un IMEI ya no está disponible (se vendió o está apartado). Elige otro.', VENTA_IMEI_OTRO_ALMACEN: 'El IMEI está en otro almacén. Cambia de almacén o elige otro IMEI.', FIN_CAJA_CERRADA: 'La caja está cerrada. Ábrela en Caja y vuelve a intentar.', FIN_INICIAL_MENOR_AL_MINIMO: 'La inicial es menor que el mínimo del plan. Súbela y vuelve a intentar.', FIN_PLAN_INVALIDO: 'Ese plan ya no está activo. Elige otro plan.', FIN_SOLICITUD_NO_PENDIENTE: 'Esta solicitud ya fue decidida. Refresca la pantalla.', FIN_PAGO_EXCEDE_SALDO: 'El monto es mayor que lo que se debe de esta cuota. Revisa el monto.', FIN_NO_ACTIVO: 'Este financiamiento no está activo.', FIN_APROBAR_SIN_PERMISO: 'Solo un administrador o gerente puede aprobar o rechazar.', FIN_REVERSA_SIN_PERMISO: 'Solo un administrador o gerente puede anular pagos.', FIN_CONDONAR_SIN_PERMISO: 'Solo un administrador o gerente puede perdonar recargos.', FIN_EXPEDIENTE_INCOMPLETO: 'Faltan documentos del cliente (cédula, foto, video o firma). No se puede aprobar todavía.', FIN_EXPEDIENTE_YA_ENVIADO: 'El cliente ya envió sus documentos.', FIN_TEXTOS_VACIOS: 'Faltan los textos del link. Pide ayuda a un administrador.', FIN_MOTIVO_REQUERIDO: 'Escribe el motivo.', FIN_COBRO_SIN_PERMISO: 'Tu usuario aún no tiene permiso para cobrar; avisa al administrador.', FIN_TERMINOS_SIN_PERMISO: 'Solo un administrador o gerente puede cambiar el interés o el recargo.', FIN_MANUAL_UN_RENGLON: 'Con monto a mano solo va un concepto. Quita los demás renglones.', FIN_MANUAL_CONCEPTO_INVALIDO: 'Escribe qué se financia y un monto mayor que cero.', FIN_ITEM_SIN_PRODUCTO: 'Un renglón no tiene artículo. Elige el artículo o marca «Poner el monto a mano».', FIN_SIN_PERMISO: 'Tu usuario no tiene permiso para esto. Pídele a un administrador o gerente.', VENTA_ITEM_INVALIDO: 'Un artículo ya no existe o está inactivo. Quítalo y agrégalo de nuevo.', INVENTARIO_SIN_STOCK: 'No hay existencia suficiente de un artículo.', FIN_CUENTA_BANCARIA_INVALIDA: 'Elige una cuenta de banco activa.' };
+    const map = { FIN_ENTREGA_SIN_PERMISO: 'Entrega el gerente o el cajero', FIN_ENTREGA_SIN_FIRMA: 'Falta la firma del cliente', FIN_ENTREGA_NO_APLICA: 'Este financiamiento no se entrega', FIN_ENTREGA_NO_ENCONTRADO: 'No encontrado', FIN_CUOTA_SOLO_POR_SISTEMA: 'Las cuotas solo cambian al cobrar, reversar o perdonar recargo desde Financiamiento.', FIN_FINANCIAMIENTO_SOLO_POR_SISTEMA: 'Este financiamiento solo cambia al cobrar, refinanciar o castigar desde Financiamiento.', FIN_PAGO_SOLO_POR_SISTEMA: 'Los pagos de cuota se registran desde Financiamiento → Cobrar cuota.', FIN_SOLICITUD_CONGELADA: 'El cliente ya envió su expediente: solo un administrador o gerente puede cambiar las condiciones.', FIN_EXPEDIENTE_SOLO_CLIENTE: 'El expediente lo envía el cliente desde su enlace. Para cambiarlo, pida una corrección.', FIN_IMEI_FALTANTE: 'Falta el IMEI de un equipo. Elige un IMEI por cada unidad.', FIN_IMEI_NO_DISPONIBLE: 'Un IMEI ya no está disponible (se vendió o está apartado). Elige otro.', VENTA_IMEI_OTRO_ALMACEN: 'El IMEI está en otro almacén. Cambia de almacén o elige otro IMEI.', FIN_CAJA_CERRADA: 'La caja está cerrada. Ábrela en Caja y vuelve a intentar.', FIN_INICIAL_MENOR_AL_MINIMO: 'La inicial es menor que el mínimo del plan. Súbela y vuelve a intentar.', FIN_PLAN_INVALIDO: 'Ese plan ya no está activo. Elige otro plan.', FIN_SOLICITUD_NO_PENDIENTE: 'Esta solicitud ya fue decidida. Refresca la pantalla.', FIN_PAGO_EXCEDE_SALDO: 'El monto es mayor que lo que se debe de esta cuota. Revisa el monto.', FIN_NO_ACTIVO: 'Este financiamiento no está activo.', FIN_APROBAR_SIN_PERMISO: 'Solo un administrador o gerente puede aprobar o rechazar.', FIN_REVERSA_SIN_PERMISO: 'Solo un administrador o gerente puede anular pagos.', FIN_CONDONAR_SIN_PERMISO: 'Solo un administrador o gerente puede perdonar recargos.', FIN_EXPEDIENTE_INCOMPLETO: 'Faltan documentos del cliente (cédula, foto, video o firma). No se puede aprobar todavía.', FIN_EXPEDIENTE_YA_ENVIADO: 'El cliente ya envió sus documentos.', FIN_TEXTOS_VACIOS: 'Faltan los textos del link. Pide ayuda a un administrador.', FIN_MOTIVO_REQUERIDO: 'Escribe el motivo.', FIN_COBRO_SIN_PERMISO: 'Tu usuario aún no tiene permiso para cobrar; avisa al administrador.', FIN_TERMINOS_SIN_PERMISO: 'Solo un administrador o gerente puede cambiar el interés o el recargo.', FIN_MANUAL_UN_RENGLON: 'Con monto a mano solo va un concepto. Quita los demás renglones.', FIN_MANUAL_CONCEPTO_INVALIDO: 'Escribe qué se financia y un monto mayor que cero.', FIN_ITEM_SIN_PRODUCTO: 'Un renglón no tiene artículo. Elige el artículo o marca «Poner el monto a mano».', FIN_SIN_PERMISO: 'Tu usuario no tiene permiso para esto. Pídele a un administrador o gerente.', VENTA_ITEM_INVALIDO: 'Un artículo ya no existe o está inactivo. Quítalo y agrégalo de nuevo.', INVENTARIO_SIN_STOCK: 'No hay existencia suficiente de un artículo.', FIN_CUENTA_BANCARIA_INVALIDA: 'Elige una cuenta de banco activa.' };
     for (const k in map) if (m.indexOf(k) >= 0) return map[k];
     if (/pos_fin_pagos_centavos_chk/.test(m)) return 'El monto tiene fracciones de centavo. Escríbelo con 2 decimales como máximo.';
     if (/FIN_PAGO_NO_CUADRA/.test(m)) return 'El reparto del pago (capital, interés y mora) no cuadra con el monto. No se registró nada; avisa a un administrador.';
@@ -15369,6 +15403,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
         </div>
         ${!f.firma_cliente ? `<button type="button" class="nxF2Btn wa" ${puedeFirmaLink ? '' : 'disabled'} onclick="window.nxFinV2LinkFirma('${f.id}')"><i class="ti ti-brand-whatsapp"></i> Enviar enlace de firma</button><div style="font-size:10px;color:var(--f2-steel);line-height:1.5">${puedeFirmaLink ? '' : (!cli.telefono ? 'Falta el teléfono del cliente' : f.estado !== 'activo' ? 'Este financiamiento no está activo (' + esc(finV2EstadoFin(f).label.toLowerCase()) + '), así que no se envía link de firma.' : '')}${f.firma_token_vence ? ' Vence ' + finFechaCorta(f.firma_token_vence) + '.' : ''}</div>` : ''}
       </div>` : ''}
+      ${finEntregaCard(f)}
       ${finV2DocsCard(f.cliente_id, f.solicitud_id, f.id)}
       ${pagos.length ? `<div class="nxF2Card"><div class="h">Pagos</div>${pagos.map(pagoRow).join('')}</div>` : ''}
       <div class="nxF2Card"><div class="h">Movimientos</div><div style="display:flex;flex-direction:column;gap:6px;font-size:11px;color:#475569">

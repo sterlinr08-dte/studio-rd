@@ -1,7 +1,14 @@
 {
-  "version": "60.06",
+  "version": "60.07",
   "url": "https://studiord.net/index.html",
   "cambios": [
+    {
+      "version": "60.07",
+      "fecha": "2026-12-22",
+      "notas": [
+        "Textos más cortos en los 5 pasos de la solicitud, los planes y el detalle de cada financiamiento."
+      ]
+    },
     {
       "version": "60.06",
       "fecha": "2026-12-22",

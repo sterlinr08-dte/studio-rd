@@ -6,7 +6,16 @@
 set t.uid = '';
 create table pos_fin_planes(id int, organizacion_id uuid, nombre text, activo boolean, metodo text, frecuencia text, num_cuotas int, tasa1 numeric);
 insert into pos_fin_planes values (1,'00000000-0000-0000-0000-0000000000a1','Plazo fijo',true,'plano','mensual',12,7),(2,'00000000-0000-0000-0000-0000000000a2','Ajeno',true,'plano','mensual',12,99);
-create table pos_crm(id uuid primary key default gen_random_uuid(), organizacion_id uuid, nombre text not null, telefono text, interes text, monto_estimado numeric default 0, etapa text default 'nuevo', fuente text, notas text, created_by_name text, created_at timestamptz default now());
+create table pos_crm(id uuid primary key default gen_random_uuid(), organizacion_id uuid, nombre text not null, telefono text, interes text, monto_estimado numeric default 0, etapa text not null default 'nuevo', fuente text, notas text, created_by_name text, created_at timestamptz default now(), cliente_id uuid, asignado_id uuid, asignado_nombre text, motivo_perdida text, cerrado_at timestamptz, etapa_at timestamptz default now(), actualizado_at timestamptz default now());
+alter table usuarios_sistema add column nom text, add column rol text, add column activo boolean;
+create function mi_usuario_id() returns uuid language sql stable security definer set search_path = public as $$ select us.id from public.profiles p join public.usuarios_sistema us on us.id = p.usuario_sistema_id where p.id = auth.uid() limit 1 $$;
+create table pos_crm_actividades(id uuid primary key default gen_random_uuid(), organizacion_id uuid not null, crm_id uuid references pos_crm(id) on delete cascade, cliente_id uuid, tipo text not null check (tipo in ('nota','llamada','whatsapp','visita','tarea','etapa','sistema')), texto text not null, vence_at timestamptz, hecha boolean not null default false, hecha_at timestamptz, asignado_id uuid, asignado_nombre text, creado_por uuid, created_by_name text, created_at timestamptz not null default now());
+-- Los disparadores reales del CRM, sacados de su migración.
+\! awk '/^create or replace function public.pos_crm_/{f=1} f{print} /^end \$/{f=0}' supabase/studio/33_crm_fase1.sql > /tmp/p58_crm.sql
+\i /tmp/p58_crm.sql
+create trigger a before insert or update on pos_crm for each row execute function pos_crm_antes();
+create trigger b after insert or update on pos_crm for each row execute function pos_crm_despues();
+create trigger c before insert or update on pos_crm_actividades for each row execute function pos_crm_act_antes();
 alter table pos_crm enable row level security; revoke all on pos_crm from anon, authenticated;
 -- La fórmula real, sacada de la migración 30.
 \! awk '/create or replace function public.pos_fin_amortizacion/{f=1} f{print} f&&/^end \$|^\$\$;|^\$function\$;/{exit}' supabase/studio/30_fin_cuota_fija.sql > /tmp/p58_formula.sql
@@ -34,6 +43,7 @@ select pg_temp.falla($q$select tienda_pedir_cuotas(8,0,12,'A','8095551234')$q$, 
 select pg_temp.falla($q$select tienda_pedir_cuotas(8,0,12,'Ana Ruiz','55512')$q$, 'TELEFONO_INVALIDO');
 select pg_temp.falla($q$select tienda_pedir_cuotas(8,0,24,'Ana Ruiz','8095551234')$q$, 'PLAZO_INVALIDO');
 select case when tienda_pedir_cuotas(8,4600,12,E'  Ana\n Ruiz ','1 (809) 555-1234','vis12345') and tienda_pedir_cuotas(8,4600,12,'Ana Ruiz','8095551234','vis12345') then 'OK    recibe el pedido y el repetido' end;
+select case when tienda_pedir_cuotas(9,0,3,'<img src=x onerror=alert(1)> José Núñez-D''Oleo','8495550001') then 'OK    recibe un nombre con código dentro' end;
 select case when tienda_pedir_cuotas(11,0,6,'Luis Peña','8295550000') then 'OK    recibe el pedido sin cuota (monta carga hidráulica)' end;
 do $$ begin for i in 1..4 loop perform tienda_pedir_cuotas(8, i * 100, 6, 'Ana Ruiz', '8095551234'); end loop; end $$;
 select pg_temp.falla($q$select tienda_pedir_cuotas(8,900,6,'Ana Ruiz','8095551234')$q$, 'DEMASIADOS_PEDIDOS');
@@ -42,7 +52,9 @@ do $$ declare r record; begin
   select * into strict r from pos_crm where web->>'visitante' = 'vis12345';
   assert r.nombre = 'Ana Ruiz' and r.telefono = '8095551234' and r.fuente = 'Web' and r.etapa = 'nuevo' and r.organizacion_id = '00000000-0000-0000-0000-0000000000a1';
   assert (r.web->>'cuota')::numeric = 2822 and (r.web->>'precio')::numeric = 23000 and r.notas like '%2,822 al mes%', r.notas;
-  assert (select count(*) from pos_crm) = 6;
+  assert (select nombre from pos_crm where telefono = '8495550001') = 'img srcx onerroralert José Núñez-D''Oleo', (select nombre from pos_crm where telefono = '8495550001');
+  assert (select count(*) from pos_crm_actividades a where a.crm_id = r.id and a.tipo = 'etapa' and a.created_by_name = 'Página web') = 1, 'historial del CRM';
+  assert (select count(*) from pos_crm) = 7;
   assert (select count(*) from tienda_mayoristas_items where not cuota_web) = 1;
 end $$;
 select 'OK    un solo prospecto por pedido, con el precio y la cuota de la base';

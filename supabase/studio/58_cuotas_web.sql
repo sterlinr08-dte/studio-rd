@@ -44,7 +44,9 @@ create or replace function public.tienda_pedir_cuotas(p_item bigint, p_inicial n
 returns boolean language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_org uuid; v jsonb; v_nom text; v_tel text; v_vis text; v_cuota numeric; v_txt text;
 begin
-  v_nom := left(btrim(regexp_replace(coalesce(p_nombre, ''), '[[:cntrl:][:space:]]+', ' ', 'g')), 80);
+  -- El nombre lo escribe cualquiera y después sale en muchas pantallas: aquí se quita todo lo que no es de un nombre.
+  v_nom := regexp_replace(coalesce(p_nombre, ''), '[][<>&"`=/\\(){};:@#$%*|~^_+!?0-9]', '', 'g');
+  v_nom := left(btrim(regexp_replace(v_nom, '[[:cntrl:][:space:]]+', ' ', 'g')), 80);
   v_tel := regexp_replace(coalesce(p_telefono, ''), '\D', '', 'g');
   if length(v_tel) = 11 and left(v_tel, 1) = '1' then v_tel := substr(v_tel, 2); end if;
   v_vis := nullif(left(regexp_replace(coalesce(p_visitante, ''), '[^A-Za-z0-9]', '', 'g'), 24), '');

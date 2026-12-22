@@ -1,7 +1,14 @@
 {
-  "version": "60.02",
+  "version": "60.03",
   "url": "https://studiord.net/index.html",
   "cambios": [
+    {
+      "version": "60.03",
+      "fecha": "2026-12-21",
+      "notas": [
+        "Nuevo en Inventario: «Lista web». Ahí se cambia el precio y la disponibilidad de cada artículo de la página web y del catálogo al por mayor, en un solo lugar. Solo la ven el administrador y el gerente."
+      ]
+    },
     {
       "version": "60.02",
       "fecha": "2026-12-21",

@@ -13193,6 +13193,9 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
   // dueño (29-sep-2026). Poner en true lo vuelve a mostrar; el servidor lo sigue permitiendo hasta la migración 35.
   const FIN_FACTURA_CUOTAS = false;
   let _finPlanes = [], _finSols = [], _finPerfiles = [], _finRefs = [], _finCtas = [];
+  // Cuatro pestañas (22-dic-2026, entrega 2 de la reorganización): Solicitudes ('cartera'), Por aprobar, Cobrar y Reportes.
+  // _finPest = la última pestaña abierta; ahí vuelve la flecha de un financiamiento. _finRepSeg = parte visible de Reportes.
+  let _finPest = 'cartera', _finRepSeg = 'cartera';
   let _finV2Vista = 'cartera', _finV2Sel = null, _finV2SolSel = null, _finV2Filtro = 'todos', _finV2Q = '';
   let _finSolForm = null;   // borrador de solicitud en pantalla
   let _finPlanEdit = null;  // plan en edición (null = nuevo)
@@ -13391,7 +13394,7 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
 .nxF2Head .ico{width:36px;height:36px;border-radius:10px;background:var(--f2-blue-l);display:flex;align-items:center;justify-content:center;color:var(--f2-blue);font-size:18px}
 .nxF2Head .t{font-size:17px;font-weight:800;color:var(--f2-ink);letter-spacing:-.2px;line-height:1.1}
 .nxF2Head .s{font-size:11px;color:var(--f2-steel);font-weight:600}
-.nxF2Back{width:40px;height:40px;border-radius:10px;border:1px solid var(--f2-line);background:#fff;display:flex;align-items:center;justify-content:center;color:#475569;cursor:pointer;flex-shrink:0}
+.nxF2Back{width:44px;height:44px;border-radius:10px;border:1px solid var(--f2-line);background:#fff;display:flex;align-items:center;justify-content:center;color:#475569;cursor:pointer;flex-shrink:0}
 .nxF2Card{background:#fff;border:1px solid var(--f2-line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
 .nxF2Card .h{font-size:12px;font-weight:800;color:var(--f2-ink);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .nxF2Lbl{font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--f2-steel);text-transform:uppercase}
@@ -13450,6 +13453,16 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
   function finV2HeaderHTML(t, s, back, extra) {
     return `<div class="nxF2Head">${back ? `<button type="button" class="nxF2Back" aria-label="Volver" onclick="window.nxFinV2Go('${back}')"><i class="ti ti-arrow-left"></i></button>` : `<div class="ico"><i class="ti ti-calendar-dollar"></i></div>`}<div style="flex:1;min-width:0"><div class="t">${esc(t)}</div><div class="s">${esc(s || '')}</div></div>${extra || ''}</div>`;
   }
+  function finPestHTML(k, extra) {
+    const admin = puedeVerMin(); _finPest = k;
+    const n = { aprobacion: _finSols.filter(s => s.estado === 'pendiente').length, cobrar: finHoyLista().length };
+    const P = [['cartera', 'Solicitudes', 'ti-file-text'], ['aprobacion', 'Por aprobar', 'ti-checklist'], ['cobrar', 'Cobrar', 'ti-cash'], ['reportes', 'Reportes', 'ti-chart-bar']].filter(x => admin || x[0] === 'cartera' || x[0] === 'cobrar');
+    const ic = (l, i, f) => `<button type="button" class="nxF2Back" aria-label="${l}" title="${l}" onclick="${f}"><i class="ti ${i}"></i></button>`;
+    return finV2HeaderHTML('Financiamiento', { cartera: 'Solicitudes y pedidos de clientes', aprobacion: 'Lo que espera una decisión', cobrar: 'Busque al cliente y toque «Cobrar»', reportes: 'Cartera y resultados' }[k], null, (extra || '') + (admin ? ic('Planes e interés', 'ti-adjustments-horizontal', "window.nxFinV2Go('planes')") : '') + ic('Guía de financiamiento', 'ti-help-circle', 'window.nxFinGuia()'))
+      + `<nav class="ffPest" aria-label="Partes de Financiamiento" style="grid-template-columns:repeat(${P.length},minmax(0,1fr))">${P.map(x => `<button type="button"${x[0] === k ? ' aria-current="page"' : ''} onclick="window.nxFinV2Go('${x[0]}')"><i class="ti ${x[2]}" aria-hidden="true"></i><span>${x[1]}</span>${n[x[0]] ? `<b aria-label="${n[x[0]]} por atender">${n[x[0]]}</b>` : ''}</button>`).join('')}</nav>`;
+  }
+  // Fila de una solicitud (Solicitudes y Por aprobar).
+  function finSolFila(s) { const pl = finPlanEfectivo(s); const cls = s.estado === 'pendiente' ? 'warn' : s.estado === 'aprobada' ? 'ok' : 'gris'; return `<div class="nxF2Row" onclick="window.nxFinV2Go('aprobacion','${s.id}')"><div class="top"><div class="who"><div class="nxF2Av ${s.estado === 'pendiente' ? '' : 'gris'}">${finIniciales(s.cliente_nombre).ini}</div><div style="min-width:0"><div class="nm">${esc(s.cliente_nombre || '')}</div><div class="ds">${esc(s.codigo || '')} · ${esc((s.items || []).map(i => i.nombre).join(', '))}</div></div></div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${s.estado === 'pendiente' ? finEvBadge(s) + finExpBadge(s) : ''}<span class="nxF2Badge ${cls}">${String(s.estado).toUpperCase()}</span></span></div><div class="bot"><span>${esc(finTerminosTxt(pl))} · inicial ${fmt2(s.inicial)} · ${finFechaCorta(s.created_at)}</span><span class="amt">${fmt2(s.precio_total - s.inicial)}</span></div></div>`; }
   // ══ «Financiamiento fácil» (29-sep-2026) — inicio del módulo, Cobrar cuota y Quién paga hoy ══════════
   // Arriba, tres botones grandes para todos. Empleados (cajero, vendedor): solo eso y sus solicitudes.
   // Admin/gerente: los mismos botones + por aprobar, cobranza, reportes, planes y la cartera completa.
@@ -13477,9 +13490,13 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
 .ffSwitch input:checked+.ffSwTrack{background:var(--ff-gold)}.ffSwitch input:checked+.ffSwTrack::after{transform:translateX(16px)}
 .ffSwitch input:focus-visible+.ffSwTrack{outline:2px solid var(--ff-gold-d);outline-offset:2px}
 .ffCotLista{display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px solid var(--f2-line)}.ffCotLista .nxF2Line{font-size:13px}
-.ffAdm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.ffAdm button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--f2-line);background:#fff;color:var(--ff-ink);font:600 13px/1.2 inherit;cursor:pointer;font-family:inherit}
-.ffAdm button i{font-size:18px;color:var(--ff-gold-d)}.ffAdm button .nxF2Badge{margin-left:auto;font-family:var(--f2-mono)}
+@media (min-width:641px){.ffBig3.dos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ffPest{display:grid;gap:4px;padding:4px;margin-bottom:14px;background:#fff;border:1px solid var(--f2-line);border-radius:14px;position:relative}
+html.nx-studio #v-pos .ffPest button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;min-width:0;padding:0 6px;border:0;border-radius:10px;background:none;color:#3f3f3a;font:600 14px/1.15 var(--nx-font,inherit);cursor:pointer;position:relative}
+html.nx-studio #v-pos .ffPest button[aria-current]{background:#0A0A0A;color:#FFFEFA}.ffPest i{font-size:18px}.ffPest [aria-current] i{color:var(--ff-gold)}
+.ffPest b{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#fee2e2;color:#b91c1c;font:700 13px/20px var(--f2-mono);text-align:center}
+.ffPest button:focus-visible{outline:2px solid var(--ff-gold-d);outline-offset:2px}
+.ffTit{font-size:15px;font-weight:700;color:var(--ff-ink);margin:16px 0 8px}
 .ffSec{font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--f2-steel);text-transform:uppercase;margin:14px 0 8px}
 .ffGuiaBtn{width:auto!important;padding:0 12px;gap:6px;font:600 13px inherit;font-family:inherit}
 .ffAviso{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.45;margin-bottom:10px;border:1px solid}
@@ -13526,7 +13543,7 @@ body.tema-glass .nxPf .chip,body.tema-glass .nxPf .vchip,body.tema-glass .nxPf .
 .ffCobTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.ffCobTop b{display:block;font-size:15px}.ffCobTop small{display:block;font-size:12px;color:var(--f2-steel)}
 .ffCobMonto{text-align:right}.ffCobMonto b{font:700 17px var(--f2-mono)}.ffCobMonto span{display:block;font-size:12px;font-weight:700}
 .ffCobMonto span.bad{color:#b91c1c}.ffCobMonto span.warn{color:#b45309}.ffCobMonto span.ok{color:#15803d}
-.ffWebB{width:100%;margin-bottom:10px}.ffWebAcc{flex-wrap:wrap}.ffWebC :is(.ffCobTop small,.ffCobMonto span){font-size:13px}.ffWebAcc .nxF2Btn.p{flex:1 0 100%}.ffCobAcc{display:flex;gap:8px}.ffCobAcc .nxF2Btn{flex:1;min-height:46px}
+.ffWebAcc{flex-wrap:wrap}.ffWebC :is(.ffCobTop small,.ffCobMonto span){font-size:13px}.ffWebAcc .nxF2Btn.p{flex:1 0 100%}.ffCobAcc{display:flex;gap:8px}.ffCobAcc .nxF2Btn{flex:1;min-height:46px}
 html.nx-studio #v-pos .ffCobAcc .nxF2Btn{min-height:46px;height:auto}html.nx-studio #v-pos .nxF2Chip.ffCobChip{min-height:44px;font-size:13px;padding-inline:14px}.ffCobRes{margin-bottom:10px}
 .ffCobCli{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;font-size:13px}.ffCobCli b{font-size:15px}.ffCobCli span{color:var(--f2-steel)}.ffCobCli .rojo{color:#b91c1c;font-weight:700}
 .ffBuscar input{height:52px!important;font-size:16px!important}
@@ -13541,7 +13558,7 @@ html.nx-studio #v-pos .ffCobAcc .nxF2Btn{min-height:46px;height:auto}html.nx-stu
 .ffModo{display:inline-flex;border:1px solid var(--f2-line);border-radius:10px;overflow:hidden}.ffModo button{min-width:48px;min-height:36px;border:0;background:#fff;font:700 13px inherit;font-family:inherit;cursor:pointer;color:var(--f2-steel)}.ffModo button.on{background:var(--ff-gold-s);color:var(--ff-ink)}
 #ffFrec button.on{border:1.5px solid var(--ff-gold)!important;background:var(--ff-gold-s)!important;color:var(--ff-ink)!important}
 .ffResumenVivo{border-color:var(--ff-gold);background:#FFFEFA}
-@media (max-width:640px){.ffBig3,.ffBig4{grid-template-columns:1fr}.ffBig{min-height:0;flex-direction:row;align-items:center;padding:14px}.ffBig .txt{display:flex;flex-direction:column;gap:2px}.ffAdm{grid-template-columns:repeat(2,minmax(0,1fr))}.ffPlanes{grid-template-columns:1fr}}
+@media (max-width:640px){.ffBig3,.ffBig4{grid-template-columns:1fr}.ffBig{min-height:0;flex-direction:row;align-items:center;padding:14px}.ffBig .txt{display:flex;flex-direction:column;gap:2px}.ffPest button{flex-direction:column;gap:2px;min-height:56px!important;font-size:13px!important;padding:0 2px!important}.ffPest b{position:absolute;top:3px;right:6px}.ffPlanes{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.ffBig{transition:none}}
 /* Ventana única del financiamiento */
 .overlay.ffWin{--f2-line:var(--nx-line-2,rgba(148,163,184,.18));--f2-ink:var(--nx-ink,#0f172a);--f2-steel:var(--nx-steel,#64748b);--f2-blue:var(--studio-gold,#C9A227);--f2-blue-l:var(--studio-gold-soft,rgba(201,162,39,.13));--f2-mono:var(--nx-mono,ui-monospace,monospace);--ff-gold:var(--studio-gold,#C9A227);--ff-gold-d:var(--studio-gold-dark,#806515);--ff-gold-s:var(--studio-gold-soft,rgba(201,162,39,.13));--ff-ink:#111;--ff-canvas:#F7F5EF;--ff-line:#E6E1D3;padding:0!important;align-items:center;justify-content:center;background:rgba(10,10,10,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;z-index:120}
@@ -13599,29 +13616,17 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     return finCobModelo().filter(x => x.dv > 0 || x.hasta <= 0).sort((a, b) => (FCOB_ORD[a.prio] - FCOB_ORD[b.prio]) || (b.dv - a.dv) || (b.vencido - a.vencido));
   }
   function finFacilHomeHTML() {
-    const admin = puedeVerMin(); const hoy = finHoyLista(); const hoyMonto = hoy.reduce((t, x) => t + (x.vencido > 0 ? x.vencido : x.proxMonto), 0);
-    const pend = _finSols.filter(s => s.estado === 'pendiente').length;
+    const admin = puedeVerMin(), yo = finYo();
+    const l = _finSols.filter(s => admin || s.creado_por_nombre === yo);
     const big = (cls, ic, t, sub, go, bdg) => `<button type="button" class="ffBig ${cls}" onclick="window.nxFinV2Go('${go}')"><span class="ic"><i class="ti ${ic}"></i></span><span class="txt"><b>${t}</b><small>${sub}</small></span>${bdg ? `<span class="bdg">${bdg}</span>` : ''}</button>`;
-    const guia = `<button type="button" class="nxF2Back ffGuiaBtn" aria-label="Guía de financiamiento" onclick="window.nxFinGuia()"><i class="ti ti-help-circle"></i> Guía</button>`;
-    let html = finV2HeaderHTML('Financiamiento', admin ? 'Solicitudes, cobros y cartera' : 'Solicitudes y cobros de cuotas', null, guia) + `
-      <div class="ffBig3">
+    return finPestHTML('cartera') + `
+      <div class="ffBig3${_finWeb ? '' : ' dos'}">
         ${big('p', 'ti-file-plus', 'Nueva solicitud', 'Cliente, artículo y condiciones en 5 pasos', 'solicitud')}
         ${big('', 'ti-calculator', 'Consultar / Cotizar', 'Calcula la cuota sin guardar nada', 'cotizar')}
-        ${big('', 'ti-cash', 'Cobrar cuotas', hoy.length ? 'Para hoy: ' + hoy.length + (hoy.length === 1 ? ' cliente · ' : ' clientes · ') + fmt2(hoyMonto) : 'Nadie tiene cuotas para hoy', 'cobrar', hoy.length || '')}
-      </div>`;
-    if (_finWeb && _finWeb.length) html += `<button type="button" class="nxF2Btn ffWebB" onclick="window.nxFinV2Go('web')"><i class="ti ti-world"></i> Pedidos de la web <span class="nxF2Badge warn">${_finWeb.length}</span></button>`;
-    if (admin) {
-      html += `<div class="ffAdm">
-        <button type="button" onclick="window.nxFinV2Go('aprobacion')"><i class="ti ti-checklist"></i> Por aprobar <span class="nxF2Badge ${pend ? 'warn' : 'gris'}">${pend}</span></button>
-        <button type="button" onclick="window.nxFinV2Go('reportes')"><i class="ti ti-chart-bar"></i> Reportes</button>
-        <button type="button" onclick="window.nxFinV2Go('planes')"><i class="ti ti-adjustments-horizontal"></i> Planes</button>
-      </div>` + finV2CarteraHTML();
-    } else {
-      const yo = finYo(); const mias = _finSols.filter(s => s.creado_por_nombre === yo).slice(0, 8);
-      const est = s => s.estado === 'pendiente' ? (finExpFaltas(s).length ? ['warn', 'FALTAN DOCUMENTOS'] : ['info', 'ESPERANDO APROBACIÓN']) : s.estado === 'aprobada' ? ['ok', 'APROBADA'] : ['gris', String(s.estado || '').toUpperCase()];
-      html += `<div class="ffSec">Mis solicitudes</div>` + (mias.length ? mias.map(s => { const e = est(s); return `<div class="nxF2Row" onclick="window.nxFinV2Go('aprobacion','${s.id}')" tabindex="0" onkeydown="if(event.key==='Enter'){this.click()}"><div class="ffMisSol"><div style="min-width:0"><div class="nm">${esc(s.cliente_nombre || '')}</div><div class="ds">${esc(s.codigo || '')} · ${esc((s.items || []).map(i => i.nombre).join(', '))}</div></div><span class="nxF2Badge ${e[0]}">${e[1]}</span></div></div>`; }).join('') : '<div class="nxF2Note">Todavía no has hecho solicitudes. Toca «Nueva solicitud» para empezar.</div>');
-    }
-    return html;
+        ${_finWeb ? big('', 'ti-world', 'Pedidos de la web', _finWeb.length ? 'Clientes por llamar' : 'Ninguno por atender', 'web', _finWeb.length || '') : ''}
+      </div>
+      <div class="ffTit">${admin ? 'Todas las solicitudes' : 'Mis solicitudes'}</div>
+      <div data-pag10="fin-solicitudes">${l.length ? l.map(finSolFila).join('') : '<div class="nxF2Note">Todavía no hay solicitudes. Toque «Nueva solicitud» para empezar.</div>'}</div>`;
   }
   // ── Pedidos de la web: el cliente pidió cuotas en studiord.net. Aquí se le llama, se pasa a solicitud normal o se descarta.
   function finWebHTML() {
@@ -13706,7 +13711,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
   }
   function finCobrarHTML() {
     const excel = puedeVerMin() ? `<button type="button" class="nxF2Back" aria-label="Exportar a Excel" onclick="window.nxFinCobExcel()"><i class="ti ti-file-spreadsheet"></i></button>` : null;
-    return finV2HeaderHTML('Cobrar cuotas', 'Busca al cliente o elige de la lista y toca «Cobrar»', 'cartera', excel) + finCajaAvisoHTML() + finCobrarResumenHTML() + `
+    return finPestHTML('cobrar', excel) + finCajaAvisoHTML() + finCobrarResumenHTML() + `
       <div class="nxF2F ffBuscar" style="margin-bottom:10px"><label for="ffCobQ">Cédula, teléfono o nombre del cliente</label><input id="ffCobQ" type="search" autocomplete="off" placeholder="Ej.: 001-1234567-8, 809… o Juan" value="${esc(_ffCobQ)}" oninput="window.nxFinCobrarBuscar(this.value)"></div>
       <div class="nxF2Chips" id="ffCobChips">${finCobrarChipsHTML()}</div>
       <div style="font-size:12.5px;color:var(--f2-steel);margin:2px 0 8px">Primero los más atrasados. «Recordar» abre WhatsApp con el mensaje listo; tú decides si lo envías.</div>
@@ -13908,6 +13913,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     let body = '';
     // Planes y reportes: solo admin/gerente (un empleado que llegue aquí vuelve al inicio del módulo).
     if ((_finV2Vista === 'planes' || _finV2Vista === 'reportes') && !puedeVerMin()) _finV2Vista = 'cartera';
+    if (_finV2Vista === 'aprobacion' && !_finV2SolSel && !puedeVerMin()) _finV2Vista = 'cartera';
     if (_finV2Vista === 'solicitud' && !_finSolForm) _finV2Vista = 'cartera';
     if (_finV2Vista === 'planes') body = finV2PlanesHTML() + finLegalCardHTML();
     else if (_finV2Vista === 'solicitud') body = finV2SolicitudHTML();
@@ -14140,7 +14146,12 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const arcs = tot > 0 ? segs.filter(x => x.val > 0).map(x => { const l = C * x.val / tot; const a = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${x.color}" stroke-width="18" stroke-dasharray="${l} ${C - l}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`; off += l; return a; }).join('') : `<circle r="${R}" cx="70" cy="70" fill="none" stroke="#e6e1d3" stroke-width="18"/>`;
     return `<svg viewBox="0 0 140 140" class="frepDonut" role="img" aria-label="${esc(sub)}">${arcs}<text x="70" y="68" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${esc(centro)}</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".55">${esc(sub)}</text></svg>`;
   }
+  function finRepCab() {
+    return finPestHTML('reportes') + `<div class="nxF2Chips">${[['cartera', 'Cartera'], ['resultados', 'Resultados']].map(x => `<button type="button" class="nxF2Chip ffCobChip ${_finRepSeg === x[0] ? 'on' : ''}" aria-pressed="${_finRepSeg === x[0]}" onclick="window.nxFinRepSeg('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
+  }
+  window.nxFinRepSeg = function (k) { _finRepSeg = k === 'resultados' ? k : 'cartera'; finV2Repintar(); };
   function finV2ReportesHTML() {
+    if (_finRepSeg === 'cartera') return finRepCab() + finV2CarteraHTML();
     const r = frepRango(_frepPer); const sg = p => p.tipo === 'reversa' ? -1 : 1;
     const pagR = (_finPagos || []).filter(p => frepEn(finPagoFecha(p), r));
     const colocado = _fins.filter(f => frepEn(f.created_at, r)).reduce((s, f) => s + Number(f.monto_financiado || 0), 0);
@@ -14166,7 +14177,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const kpi = (ic, lbl, v, sub, cls) => `<div class="frepK ${cls || ''}"><span class="i"><i class="ti ${ic}"></i></span><span class="l">${lbl}</span><b class="nxF2Mono">${v}</b><small>${sub}</small></div>`;
     const PER = { mes: 'Este mes', anio: 'Este año', todo: 'Todo' };
     const rep = (id, lbl) => `<button type="button" class="nxF2Btn" onclick="window.nxReportes && window.nxReportes.abrir ? (window.nxPosTab('reportes'), setTimeout(function(){window.nxReportes.abrir('${id}')},150)) : null"><i class="ti ti-report"></i> ${lbl}</button>`;
-    return finV2HeaderHTML('Reportes de financiamiento', 'Colocación, cobros y salud de la cartera', 'cartera') + `
+    return finRepCab() + `
       <div class="nxF2Chips">${Object.keys(PER).map(k => `<button type="button" class="nxF2Chip ${_frepPer === k ? 'on' : ''}" onclick="window.nxFinRepPer('${k}')">${PER[k]}</button>`).join('')}<span class="frepNota"><i class="ti ti-calendar"></i> Flujo: ${PER[_frepPer].toLowerCase()} · Cartera y mora: al día de hoy</span></div>
       <div class="frepKpis">
         ${kpi('ti-cash-banknote', 'Capital colocado', fmt2(colocado), trend(act.col, ant.col))}
@@ -14232,7 +14243,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const sel = (id, opts, v) => `<select id="${id}" onchange="window.nxFinPlanCalc()">${opts.map(o => `<option value="${o[0]}" ${String(o[0]) === String(v) ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
     const inp = (id, v, extra) => `<input id="${id}" class="mono" inputmode="decimal" value="${esc(v)}" oninput="window.nxFinPlanCalc()" ${extra || ''}>`;
     const usados = _fins.filter(f => f.estado === 'activo' && f.plan_id && f.mora_tipo == null).length;
-    return finV2HeaderHTML('Planes de financiamiento', 'Solo administrador o gerente', 'cartera') +
+    return finV2HeaderHTML('Planes de financiamiento', 'Solo administrador o gerente', _finPest) +
       (usados ? `<div class="ffAviso warn"><i class="ti ti-alert-triangle"></i><div>Cambiar el recargo por atraso de un plan también cambia el recargo de ${usados} financiamiento${usados === 1 ? '' : 's'} activo${usados === 1 ? '' : 's'} con ese plan (hasta aplicar la migración 35, que lo congela al crear cada financiamiento).</div></div>` : '') +
       (_finPlanes.length ? _finPlanes.map(cardPlan).join('') : '<div class="nxF2Note" style="margin-bottom:10px">Aún no hay planes. Crea el primero abajo.</div>') + `
       <div class="nxF2Card"><div class="h">${_finPlanEdit ? 'Editar plan' : 'Nuevo plan'}${_finPlanEdit ? `<button type="button" class="nxF2Btn" style="min-height:32px;font-size:11px" onclick="window.nxFinPlanEditar(null)">Cancelar edición</button>` : ''}</div>
@@ -15135,12 +15146,10 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
   };
 
   function finV2AprobacionHTML() {
-    const pend = _finSols.filter(s => s.estado === 'pendiente');
     const sel = _finV2SolSel ? _finSols.find(s => String(s.id) === String(_finV2SolSel)) : null;
     if (sel) return finV2SolDetalleHTML(sel);
-    const otras = _finSols.filter(s => s.estado !== 'pendiente').slice(0, 20);
-    const row = s => { const pl = finPlanEfectivo(s); const cls = s.estado === 'pendiente' ? 'warn' : s.estado === 'aprobada' ? 'ok' : 'gris'; return `<div class="nxF2Row" onclick="window.nxFinV2Go('aprobacion','${s.id}')"><div class="top"><div class="who"><div class="nxF2Av ${s.estado === 'pendiente' ? '' : 'gris'}">${finIniciales(s.cliente_nombre).ini}</div><div style="min-width:0"><div class="nm">${esc(s.cliente_nombre || '')}</div><div class="ds">${esc(s.codigo || '')} · ${esc((s.items || []).map(i => i.nombre).join(', '))}</div></div></div><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${s.estado === 'pendiente' ? finEvBadge(s) + finExpBadge(s) : ''}<span class="nxF2Badge ${cls}">${String(s.estado).toUpperCase()}</span></span></div><div class="bot"><span>${esc(finTerminosTxt(pl))} · inicial ${fmt2(s.inicial)} · ${finFechaCorta(s.created_at)}</span><span class="amt">${fmt2(s.precio_total - s.inicial)}</span></div></div>`; };
-    return finV2HeaderHTML('Solicitudes', pend.length + ' pendiente(s) de aprobación', 'cartera') + (pend.length ? pend.map(row).join('') : '<div class="nxF2Note" style="margin-bottom:10px">No hay solicitudes pendientes.</div>') + (otras.length ? '<div class="nxF2Lbl" style="margin:12px 0 8px">Decididas recientes</div>' + otras.map(row).join('') : '');
+    const pend = _finSols.filter(s => s.estado === 'pendiente');
+    return finPestHTML('aprobacion') + (pend.length ? `<div data-pag10="fin-aprobar">${pend.map(finSolFila).join('')}</div>` : '<div class="nxF2Note">No hay solicitudes por aprobar.</div>');
   }
   function finV2SolDetalleHTML(s) {
     const pl = finPlanEfectivo(s); const cli = _clientes.find(c => String(c.id) === String(s.cliente_id)) || {};
@@ -15148,7 +15157,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const cap = r2(s.precio_total - s.inicial); const rows = pl ? finV2Amortizar(cap, pl, s.primera_fecha) : []; const it = rows.reduce((x, r) => x + r.interes, 0); const cuotaMax = rows.length ? Math.max.apply(null, rows.map(r => r.cuota)) : 0;
     const ing = Number(perfil.ingreso_mensual || 0); const carga = ing > 0 ? Math.round(cuotaMax / ing * 100) : null;
     const pendiente = s.estado === 'pendiente';
-    return finV2HeaderHTML('Solicitud ' + (s.codigo || ''), (s.cliente_nombre || '') + ' · ' + finFechaCorta(s.created_at) + (s.creado_por_nombre ? ' por ' + s.creado_por_nombre : ''), 'aprobacion', `<span class="nxF2Badge ${pendiente ? 'warn' : s.estado === 'aprobada' ? 'ok' : 'gris'}">${String(s.estado).toUpperCase()}</span>`) + `
+    return finV2HeaderHTML('Solicitud ' + (s.codigo || ''), (s.cliente_nombre || '') + ' · ' + finFechaCorta(s.created_at) + (s.creado_por_nombre ? ' por ' + s.creado_por_nombre : ''), _finPest === 'aprobacion' ? 'aprobacion' : 'cartera', `<span class="nxF2Badge ${pendiente ? 'warn' : s.estado === 'aprobada' ? 'ok' : 'gris'}">${String(s.estado).toUpperCase()}</span>`) + `
       <div class="nxF2Card"><div class="h"><div><div style="font-size:13px">${esc((s.items || []).map(i => i.nombre + (Number(i.cantidad) > 1 ? ' × ' + i.cantidad : '')).join(', '))}</div><div style="font-size:11px;color:var(--f2-steel);font-weight:600">Precio ${fmt2(s.precio_total)} · inicial ${fmt2(s.inicial)} (${esc(s.inicial_metodo)}) · ${pl ? esc(pl.porCaso ? finTerminosTxt(pl) + ' · ' + pl.tasa1 + ' % por pago' : pl.nombre) : 'plan no disponible'}</div></div><span class="nxF2Mono" style="font-size:16px;font-weight:700">${fmt2(cap)}</span></div>
         <div class="nxF2G3"><div class="nxF2K"><span>Ingreso mensual</span><span>${ing ? fmt2(ing) : '—'}</span></div><div class="nxF2K"><span>Cuota más alta</span><span>${fmt2(cuotaMax)}</span></div><div class="nxF2K"><span>La cuota pesa</span><span style="color:${carga === null ? 'inherit' : carga > 40 ? '#b91c1c' : carga > 30 ? '#b45309' : '#15803d'}">${carga === null ? '—' : carga + ' %'}</span></div></div>
         <div style="font-size:11px;color:var(--f2-steel)">${esc([perfil.lugar_trabajo, perfil.ocupacion, perfil.tiempo_laborando].filter(Boolean).join(' · ') || 'Sin perfil crediticio')}${cli.cedula ? ' · cédula ' + esc(cli.cedula) : ''}</div>
@@ -15331,7 +15340,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
 
   // ── Detalle del financiamiento ────────────────────────────────────────────────────────────
   function finV2DetalleHTML() {
-    const f = finFinDe(_finV2Sel); if (!f) return finV2HeaderHTML('Financiamiento', 'No encontrado', 'cartera');
+    const f = finFinDe(_finV2Sel); if (!f) return finV2HeaderHTML('Financiamiento', 'No encontrado', _finPest);
     const pl = finPlanDe(f); const est = finV2EstadoFin(f); const cs = cuotasDe(f.id); const prox = cs.find(c => !c.pagado); const cli = _clientes.find(c => String(c.id) === String(f.cliente_id)) || {};
     const venta = f.venta_id ? (_ventas || []).find(v => String(v.id) === String(f.venta_id)) : null;
     const pagos = (_finPagos || []).filter(p => String(p.financiamiento_id) === String(f.id)).slice().sort((a, b) => String(b.created_at || b.fecha).localeCompare(String(a.created_at || a.fecha)));
@@ -15339,7 +15348,7 @@ body.ffWinAbierta #toastS .toast:not(:last-child){display:none!important}
     const puedeFirmaLink = !!(!f.firma_cliente && cli.telefono && f.estado === 'activo');
     const cuotaRow = c => { const p = finV2Pend(c); const at = finV2Atraso(c); const st = c.pagado ? '<span class="nxF2Badge ok">PAGADA</span>' : at > 0 ? `<span class="nxF2Badge bad">${at} d</span>` : (p.pagado.total > 0 ? '<span class="nxF2Badge warn">PARCIAL</span>' : '<span class="nxF2Badge gris">PEND.</span>'); return `<div class="nxF2Tbl nxF2Tbl6"><span>${c.numero}</span><span>${finFechaCorta(c.fecha_venc)}</span><span class="r">${fmt2(c.capital != null ? c.capital : c.monto)}</span><span class="r m">${fmt2(c.interes || 0)}</span><span class="r ${p.mora > 0 ? 'b' : 'm'}" style="${p.mora > 0 ? 'color:#b91c1c' : ''}">${c.pagado ? fmt2(finPagosCuota(c.id).mora) : fmt2(p.mora)}</span><span class="r">${st}</span></div>`; };
     const pagoRow = p => `<div class="nxF2Item" style="border-color:${p.tipo === 'reversa' ? '#fecaca' : '#f1f5f9'}"><div><div style="font-size:12px;font-weight:700">${p.tipo === 'reversa' ? 'Pago anulado' : 'Pago'} · cuota ${(finCuotaDe(p.cuota_id) || {}).numero || '?'} · ${esc(p.metodo || '')}${p.referencia ? ' · ' + esc(p.referencia) : ''}</div><div style="font-size:11px;color:var(--f2-steel)">${finFechaCorta(p.fecha)} · capital ${fmt2(p.monto_principal)} · interés ${fmt2(p.monto_interes || 0)} · mora ${fmt2(p.monto_mora)}${p.motivo_reversa ? ' · ' + esc(p.motivo_reversa) : ''}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="nxF2Mono" style="font-size:13px;${p.tipo === 'reversa' ? 'color:#b91c1c' : ''}">${p.tipo === 'reversa' ? '−' : ''}${fmt2(p.monto)}</span>${p.tipo !== 'reversa' ? `<button type="button" class="x" aria-label="Ver comprobante de pago" title="Comprobante" onclick="window.nxFinComprobante('${p.id}')"><i class="ti ti-receipt"></i></button>` : ''}${p.tipo === 'pago' && f.estado === 'activo' && puedeVerMin() && !pagos.some(x => x.tipo === 'reversa' && String(x.reversa_de_id) === String(p.id)) ? `<button type="button" class="x" aria-label="Anular pago" title="Anular pago" onclick="window.nxFinV2Reversar('${p.id}')"><i class="ti ti-arrow-back-up"></i></button>` : ''}</div></div>`;
-    return finV2HeaderHTML((f.codigo || finRefCorta(f)), (f.cliente_nombre || '') + ' · ' + (f.descripcion || '') + (venta ? ' · factura ' + (venta.numero_factura || venta.numero) : ''), 'cartera', `<span class="nxF2Badge ${est.cls}">${est.label}</span>`) + `
+    return finV2HeaderHTML((f.codigo || finRefCorta(f)), (f.cliente_nombre || '') + ' · ' + (f.descripcion || '') + (venta ? ' · factura ' + (venta.numero_factura || venta.numero) : ''), _finPest, `<span class="nxF2Badge ${est.cls}">${est.label}</span>`) + `
       <div class="nxF2Card"><div class="nxF2Lbl">Le falta por pagar (sin interés)</div><div class="nxF2Big">${fmt2(capPend)}</div>
         <div class="nxF2G3"><div class="nxF2K"><span>Interés pendiente</span><span>${fmt2(intPend)}</span></div><div class="nxF2K"><span>Recargo por atraso</span><span style="color:${moraPend > 0 ? '#b91c1c' : 'inherit'}">${fmt2(moraPend)}</span></div><div class="nxF2K"><span>Plan</span><span style="font-family:inherit">${pl ? esc(pl.nombre) : 'Sin plan (legado)'}</span></div></div>
         <div class="nxF2G3" style="border:0;padding-top:0"><div class="nxF2K"><span>Precio</span><span>${fmt2(f.monto_total)}</span></div><div class="nxF2K"><span>Inicial</span><span>${fmt2(f.inicial)}</span></div><div class="nxF2K"><span>Financiado · interés</span><span>${fmt2(f.monto_financiado)} · ${fmt2(f.interes_total || 0)}</span></div></div>

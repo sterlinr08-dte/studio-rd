@@ -41,7 +41,7 @@ async function pos(b, w, h, rol) {
   const { p, errs, llamadas } = await abrir(b, w, h, db); p.setDefaultTimeout(5000);
   await p.evaluate(() => window.nxPosTab('cuotas')); await p.waitForTimeout(700);
   if (rol === 'cajero') { ok(!/Pedidos de la web/.test(await p.innerText('.nxF2')) && !llamadas.some(x => x[1] === 'pos_crm' && /web/.test(x[2])), 'sin permiso de CRM no se ve'); await p.close(); return; }
-  await p.click('.ffWebB'); await p.waitForTimeout(200); const t = await p.innerText('.nxF2');
+  await p.click('.ffBig:has-text("Pedidos de la web")'); await p.waitForTimeout(200); const t = await p.innerText('.nxF2');
   ok(/onerror/.test(t) && !(await p.evaluate(() => window.xss)), 'lo que escribe el público sale como texto'); ok(/4,355/.test(t) && /por consultar/.test(t), 'dice lo que vio el cliente');
   const m = await chicos(p, '.nxF2'); ok(!m.m.filter(x => !/nxF2Back/.test(x)).length && m.ov <= 0, 'medidas ' + JSON.stringify(m)); if (CAPS) { await p.evaluate(() => { document.querySelector('.ffCob b').textContent = 'ANA RUIZ'; }); await p.screenshot({ path: `${CAPS}/web-${w}-${rol}.png` }); }
   await p.evaluate(() => window.nxFinWebSolicitud('w1')); await p.waitForTimeout(300);

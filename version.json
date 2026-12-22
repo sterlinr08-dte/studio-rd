@@ -1,7 +1,14 @@
 {
-  "version": "60.04",
+  "version": "60.05",
   "url": "https://studiord.net/index.html",
   "cambios": [
+    {
+      "version": "60.05",
+      "fecha": "2026-12-22",
+      "notas": [
+        "Financiamiento ahora tiene cuatro pestañas arriba: Solicitudes, Por aprobar, Cobrar y Reportes. La cartera pasó a Reportes. Los planes están en el botón de ajustes, arriba a la derecha."
+      ]
+    },
     {
       "version": "60.04",
       "fecha": "2026-12-22",

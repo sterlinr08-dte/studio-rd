@@ -25,9 +25,9 @@ function datos(rol) {
     const { p, errs } = await abrir(b, w, h, datos(rol));
     await p.evaluate(() => window.nxPosTab('cuotas')); await p.waitForTimeout(700);
     const home = await p.evaluate(() => document.body.innerText);
-    ok(/Cobrar cuotas/i.test(home) && !/Pagos de hoy/i.test(home) && !/Cobranza/i.test(home), 'inicio: un solo botón «Cobrar cuotas» (sin «Pagos de hoy» ni «Cobranza»)');
+    ok(await p.$$eval('.ffPest button span', x => x.filter(y => y.textContent === 'Cobrar').length) === 1 && !/Pagos de hoy/i.test(home) && !/Cobranza/i.test(home), 'una sola pestaña «Cobrar» (sin «Pagos de hoy» ni «Cobranza»)');
     // En el teléfono el subtítulo de los botones secundarios se oculta a propósito (studio-pulido.css §26): queda el número.
-    ok(w < 500 ? await p.$eval('.ffBig .bdg', x => x.textContent.trim() === '3') : /Para hoy: 3 clientes/i.test(home), 'el botón dice cuántos hay para hoy (3)');
+    ok(await p.$$eval('.ffPest button', x => x.find(y => /Cobrar/.test(y.textContent)).querySelector('b').textContent) === '3', 'la pestaña dice cuántos hay para hoy (3)');
     await p.waitForFunction(() => { const s = document.getElementById('nxSplash'); return !s || getComputedStyle(s).display === 'none' || getComputedStyle(s).opacity === '0' || getComputedStyle(s).visibility === 'hidden'; }, null, { timeout: 15000 }).catch(() => {});
     await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
     if (CAPS) await p.screenshot({ path: `${CAPS}/inicio-${w}-${rol}.png` });

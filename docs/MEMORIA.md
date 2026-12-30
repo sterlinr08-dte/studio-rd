@@ -1,0 +1,1 @@
+- **Reel  (29-dic-2026):** usuarios simulados que prueban la app; no se instaló, propuesta de hacerlo en el banco local. Bitácora `2026-12-29-2109-claude-referencia-usuarios-simulados.md`.
